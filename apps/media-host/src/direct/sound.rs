@@ -49,7 +49,7 @@ pub fn record(
             continue;
         }
         next = tick + 1;
-        for (i, frame) in data.chunks_exact_mut(4).enumerate() {
+        for (i, frame) in data.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             let pos = (tick % 100) * (rate / 100) as u64 + i as u64;
             let s = ((pos as f64 * std::f64::consts::TAU * 440. / rate as f64).sin() * 655.) as i16;
             frame[..2].copy_from_slice(&s.to_le_bytes());

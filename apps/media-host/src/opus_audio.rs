@@ -49,8 +49,8 @@ impl PacketEncoder {
         let mut record = [0u8; 144];
         record[..4].copy_from_slice(if self.ms == 5 { b"LHO5" } else { b"LHOA" });
         record[16..24].copy_from_slice(&packet[16..24]);
-        for pair in packet[24..].chunks_exact(2) {
-            self.samples.push(i16::from_le_bytes([pair[0], pair[1]]));
+        for &pair in packet[24..].as_chunks::<2>().0 {
+            self.samples.push(i16::from_le_bytes(pair));
             if self.samples.len() != self.ms * 96 {
                 continue;
             }

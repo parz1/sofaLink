@@ -6,9 +6,9 @@ pub mod fec;
 #[cfg(any(feature = "native", feature = "direct"))]
 pub mod feedback;
 pub mod options;
-pub mod phase;
 #[cfg(feature = "direct")]
 pub mod opus_audio;
+pub mod phase;
 pub mod rtp;
 #[cfg(any(feature = "native", feature = "direct"))]
 pub mod runtime;
