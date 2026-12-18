@@ -1,6 +1,6 @@
 # Rust core 与模拟会话
 
-当前在 Windows 验证状态交互及 Android TV 上的实际音视频。默认入口 `start.ps1` 使用 Rust TUI 和设备后端，复用现有 GStreamer/Python 主机；`start.ps1 -Simulate` 只运行状态模拟器。Rust core 是 library crate，没有终端、网络、进程、GStreamer 或操作系统依赖；当前没有承诺 macOS 实机支持。
+当前在 Windows 验证状态交互及 Android TV 上的实际音视频。默认入口 `start.ps1` 使用 Rust TUI 和设备后端，默认使用 [Direct 媒体主机](direct-media.md)；`start.ps1 -Simulate` 只运行状态模拟器。Rust core 是 library crate，没有终端、网络、进程、GStreamer 或操作系统依赖；当前没有承诺 macOS 实机支持。
 
 ## 调用边界
 

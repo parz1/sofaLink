@@ -14,15 +14,24 @@ flowchart LR
     UI -->|SpaceCommand| GC[core GameSpaceCore]
     GC -->|有序 SpaceEffect| AD[异步 Windows 屏幕与会话适配器]
     AD --> DRIVER[签名虚拟屏幕驱动]
-    AD --> RUN[当前实验运行器]
-    RUN --> MEDIA[原生捕获 编码 音频与同步]
+    AD --> RUN[PowerShell 窗口和电视适配器]
+    RUN --> SUP[sofalink-focus-media]
+    SUP --> SM[sofalink-media]
+    SM --> MEDIA[原生捕获 编码 音频与同步]
     AD -->|实际资源与完成证据| GC
     GC -->|SpaceSnapshot| UI
-    SC[已有 core Session Runtime] -.后续会话整合.-> MEDIA
+    SC[电视与 TUI 的 Session Runtime] --> SM
     MEDIA --> TV[Fire TV]
 ```
 
 `FocusCore` 是无系统调用的状态归约器，负责当前归属、工作窗口记忆、允许的命令、请求编号、确认和超时。`FocusSnapshot` 可由 TUI 和后续桌面界面复用。当前实验由桌面进程持有焦点和屏幕生命周期归约器，异步适配器与独立运行器执行媒体启停；原 Windows 主机的 Session Runtime 保留原功能，没有接管这轮独立媒体实验。焦点操作不重启媒体。
+
+## Windows 串流资源归属
+
+1. 电视首页、TUI 与管理浮窗使用 [SessionLease](../crates/media/src/lib.rs)，管理浮窗在创建显示器前占用串流。独立运行器和旧串流脚本使用[同一把文件锁](../experiments/stream/session-lock.ps1)。`local/emulator-session.lock` 的独占句柄有效期间，其他入口无法开始。空文件可留在磁盘上。锁的范围是同一工作区，其他检出目录和手动调用 host.py 不受约束。
+2. 游戏运行器单独持有 `local/focus-runner.lock`，避免浮窗突然退出时，另一个入口抢在清理前启动。浮窗与电视、TUI 都通过 [MediaHost](../crates/media/src/host.rs)启动和回收 Python 子进程。桌面端由 [sofalink-focus-media](../apps/desktop/src/bin/sofalink-focus-media.rs)接收一行启动参数，标准输入关闭时停止媒体。Rust 只接收当前会话的事件，先报告 host_ready 对应的进程号，等实际呈现和播放计数同时前进且画面尺寸、同步匹配，再通知运行器更新健康记录。
+3. 启动中取消会通知正在等待媒体的运行器。停止时先向本次子进程写入 stop，超时才终止持有的进程并等待退出。运行器还需确认电视播放器已退出，再返回电视首页。若进程或电视退出未确认，保留 `local/game-space/focus-media.json`。桌面恢复操作核对原主机进程创建时间和原电视播放器身份，无法确认时保留记录。检查原电视连接并退出旧播放器后可再次恢复。不要手动删除记录来绕过检查。
+4. [GameSpaceCore](../crates/core/src/game_space.rs) 按媒体、游戏窗口、虚拟显示器依次回收。脚本执行成功但缺少释放证据时停在可恢复状态，避免反复调用系统操作。运行 `./scripts/test.ps1 -Suite Control` 会在临时目录用替代的游戏、显示器、媒体源和 ADB 测试真实 PowerShell 与 Rust 子进程。驱动安装、窗口几何和 Fire TV 播放需单独验收。
 
 Windows 焦点适配器位于 `crates/input/src/focus_adapter.rs`，窗口身份包含句柄、进程编号和进程创建时间。执行切换前重新校验身份，避免把已经复用的窗口或进程当成原来的工作应用。适配器不注入游戏进程、不伪造后台焦点，也不会连续自动夺回焦点。
 
@@ -42,13 +51,15 @@ Ctrl+Alt+F9 拿回电脑，Ctrl+Alt+F10 返回游戏。快捷键注册冲突时�
 
 ## 实验运行与回退
 
-当前实验使用 Lost Judgment 和真实 Fire TV。运行器仅在原主机处于 Idle 时启动，要求唯一的非主屏 1080p 虚拟显示器。仍采用 High profile、P4 ULL、无限 GOP、一帧 VBV、四帧客户端队列、AAudio 低延迟输出和启用的音画同步。按游戏进程捕获音频，不改变默认设备；电脑端游戏声音静音仍是单独的后续工作。
+当前实验使用 Lost Judgment 和真实 Fire TV。运行器要求独占本工作区的串流入口，并找到唯一匹配目标分辨率的非主屏虚拟显示器。仍采用 High profile、P4 ULL、无限 GOP、一帧 VBV、四帧客户端队列、AAudio 低延迟输出和启用的音画同步。按游戏进程捕获音频，不改变默认设备；电脑端游戏声音静音仍是单独的后续工作。
 
-构建 `cargo build -p sofalink-desktop`；独立浮窗入口为 `desktop.ps1`。完整实机实验入口为 `experiments/game-space/run-focus.ps1 -Device <Fire TV IP> -Python <GStreamer Python> -Seconds 600`，需要 PowerShell 7。关闭浮窗或到达实验时限后，运行器通过标准输入正常停止媒体，返回电视启动页并恢复游戏原窗口位置。虚拟显示驱动的申请与回收由 GameSpaceCore 排序，经异步适配器调用 `display-driver.ps1`，只回收拥有记录的设备。
+`cargo build -p sofalink-desktop` 同时构建浮窗和媒体监管程序；独立浮窗入口为 `desktop.ps1`。完整实机实验入口为 `experiments/game-space/run-focus.ps1 -Device <Fire TV IP> -Seconds 600`，请先运行 `./scripts/rust-media.ps1 -Direct`，需要 PowerShell 7。关闭浮窗或到达实验时限后，运行器通过标准输入正常停止媒体，返回电视启动页并恢复游戏原窗口位置。虚拟显示驱动的申请与回收由 GameSpaceCore 排序，经异步适配器调用 `display-driver.ps1`，只回收拥有记录的设备。
 
 当前可用版本的回退点是 `baseline-tv-2026-10-12`。实验配置、凭据、逐帧日志和本机窗口证据保存在忽略的 `local/game-space`，不进入公共仓库。
 
 ## 本轮实机验证
+
+2026-10-29 已完成虚拟屏幕创建、30 秒真实串流、停止、窗口恢复与设备回收的完整实机闭环。适配器现在等待操作进程退出并读取结果文件，避免独立媒体运行器继承输出管道导致完成事件无法返回；几何探测统一使用物理像素及可见窗口边框。详细故障、修复和证据见 [生命周期实测](virtual-display-validation-2026-10-29.md)。以下保留最初实现时的记录。
 
 ### 虚拟屏幕管理增量（2026-10-13）
 

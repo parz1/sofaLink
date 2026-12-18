@@ -1,0 +1,476 @@
+{
+  "audio": {
+    "folder": "20261215-115407-839",
+    "mode": "audio",
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start_second": 5,
+        "host_frames": 600,
+        "compositor_matches": 599,
+        "compositor_fps": 59.9,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 75.142,
+        "compositor_audio_error_ms": 21.693,
+        "render_to_decoded_ms": 31.087,
+        "render_to_audio_target_ms": 91.803,
+        "render_to_request_ms": 81.949,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 15,
+        "host_frames": 600,
+        "compositor_matches": 597,
+        "compositor_fps": 59.7,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.839,
+        "compositor_audio_error_ms": 21.879,
+        "render_to_decoded_ms": 27.66,
+        "render_to_audio_target_ms": 91.774,
+        "render_to_request_ms": 81.944,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 25,
+        "host_frames": 600,
+        "compositor_matches": 599,
+        "compositor_fps": 59.9,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.495,
+        "compositor_audio_error_ms": 20.967,
+        "render_to_decoded_ms": 25.199,
+        "render_to_audio_target_ms": 91.782,
+        "render_to_request_ms": 81.957,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 35,
+        "host_frames": 600,
+        "compositor_matches": 598,
+        "compositor_fps": 59.8,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 73.943,
+        "compositor_audio_error_ms": 20.568,
+        "render_to_decoded_ms": 23.634,
+        "render_to_audio_target_ms": 91.8,
+        "render_to_request_ms": 81.942,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 45,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 73.927,
+        "compositor_audio_error_ms": 20.87,
+        "render_to_decoded_ms": 23.742,
+        "render_to_audio_target_ms": 91.805,
+        "render_to_request_ms": 81.944,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 5,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.743,
+        "compositor_audio_error_ms": 17.858,
+        "render_to_decoded_ms": 24.263,
+        "render_to_audio_target_ms": 89.468,
+        "render_to_request_ms": 81.938,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 15,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.596,
+        "compositor_audio_error_ms": 17.749,
+        "render_to_decoded_ms": 24.243,
+        "render_to_audio_target_ms": 89.486,
+        "render_to_request_ms": 81.943,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 25,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.58,
+        "compositor_audio_error_ms": 18.159,
+        "render_to_decoded_ms": 24.608,
+        "render_to_audio_target_ms": 89.492,
+        "render_to_request_ms": 81.945,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 35,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.442,
+        "compositor_audio_error_ms": 18.128,
+        "render_to_decoded_ms": 24.037,
+        "render_to_audio_target_ms": 89.467,
+        "render_to_request_ms": 81.936,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 45,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.146,
+        "compositor_audio_error_ms": 18.234,
+        "render_to_decoded_ms": 24.066,
+        "render_to_audio_target_ms": 89.479,
+        "render_to_request_ms": 81.936,
+        "audio_phase_frames": 600,
+        "goal_ms": {
+          "p50": 82.0,
+          "p95": 82.0
+        }
+      }
+    ],
+    "summary": {
+      "profile": "direct-scene-avd36-2160p60-hevc-main-40M-refresh-rtp16k-phaseaudio82-85-bridge3-audiotrack-interactive-interactive-v1",
+      "windows": 10,
+      "mean_compositor_fps": 59.93,
+      "min_compositor_fps": 59.7,
+      "worst_compositor_p95_ms": 75.142,
+      "audio_phase_frames": 6000,
+      "min_audio_phase_pct": 100.0,
+      "half_rate_seconds": 0,
+      "passed_windows": 10,
+      "passed_with_budget": 10,
+      "budget_breakdown": {
+        "matched": 5993,
+        "within": 5986,
+        "decoded_late": 0,
+        "audio_too_late": 0,
+        "no_suitable_slot": 0,
+        "earlier_slot_possible": 0,
+        "earlier_slot_occupied": 7,
+        "earlier_exceeds_lead": 0
+      },
+      "startup_underruns": 1,
+      "device_underruns": 0,
+      "resets": 0,
+      "network_drops": 0,
+      "deadline_skips": 0,
+      "late_drops": 0,
+      "recovery_drops": 0,
+      "missing_client_traces": 5,
+      "clocked_outputs": 5998,
+      "outputs_past_target": 0,
+      "late_suppressed": 0,
+      "input_wait_p95_ms": 0.339,
+      "input_copy_p95_ms": 0.059,
+      "decode_p95_ms": 8.7,
+      "render_to_compositor_p95_ms": 74.537,
+      "compositor_audio_error_p95_ms": 19.401,
+      "encoded_to_assembled_p95_ms": 4.292,
+      "assembled_to_submit_p95_ms": 0.395,
+      "render_to_audio_target_p50_ms": 90.374,
+      "render_to_decoded_p50_ms": 22.165,
+      "decode_to_target_p50_ms": 67.209,
+      "target_to_compositor_p50_ms": -17.261,
+      "requested_hold_p50_ms": 59.5,
+      "audio_buffer_p50_ms": 98.771
+    },
+    "matched_frames": 5993,
+    "pooled_p95_ms": 74.57,
+    "sessions": {
+      "coordinated-1": {
+        "max_draw_gap_ms": 17.448,
+        "max_presentation_gap_ms": 37.3,
+        "startup": {
+          "audioUnderruns": 1,
+          "audioResets": 0,
+          "audioNetworkDrops": 11
+        },
+        "matched": 2993,
+        "median_request_ms": 81.7,
+        "median_present_ms": 72.745,
+        "median_present_minus_request_ms": -8.968
+      },
+      "coordinated-2": {
+        "max_draw_gap_ms": 17.896,
+        "max_presentation_gap_ms": 30.119,
+        "startup": {
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 2
+        },
+        "matched": 3000,
+        "median_request_ms": 81.695,
+        "median_present_ms": 73.054,
+        "median_present_minus_request_ms": -8.62
+      }
+    },
+    "worst_window_p95_ms": 75.142
+  },
+  "fixed": {
+    "folder": "20261215-115407-839",
+    "mode": "fixed",
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start_second": 5,
+        "host_frames": 600,
+        "compositor_matches": 599,
+        "compositor_fps": 59.9,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 75.722,
+        "compositor_audio_error_ms": 18.525,
+        "render_to_decoded_ms": 25.103,
+        "render_to_audio_target_ms": 91.153,
+        "render_to_request_ms": 84.943
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 15,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.955,
+        "compositor_audio_error_ms": 18.469,
+        "render_to_decoded_ms": 24.607,
+        "render_to_audio_target_ms": 91.183,
+        "render_to_request_ms": 84.943
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 25,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.739,
+        "compositor_audio_error_ms": 18.606,
+        "render_to_decoded_ms": 24.958,
+        "render_to_audio_target_ms": 91.169,
+        "render_to_request_ms": 84.937
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 35,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.771,
+        "compositor_audio_error_ms": 18.595,
+        "render_to_decoded_ms": 25.178,
+        "render_to_audio_target_ms": 91.177,
+        "render_to_request_ms": 84.946
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 45,
+        "host_frames": 600,
+        "compositor_matches": 599,
+        "compositor_fps": 59.9,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.821,
+        "compositor_audio_error_ms": 18.453,
+        "render_to_decoded_ms": 24.611,
+        "render_to_audio_target_ms": 91.171,
+        "render_to_request_ms": 84.936
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 5,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 75.538,
+        "compositor_audio_error_ms": 16.117,
+        "render_to_decoded_ms": 24.614,
+        "render_to_audio_target_ms": 88.912,
+        "render_to_request_ms": 84.939
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 15,
+        "host_frames": 600,
+        "compositor_matches": 597,
+        "compositor_fps": 59.7,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.813,
+        "compositor_audio_error_ms": 16.174,
+        "render_to_decoded_ms": 24.149,
+        "render_to_audio_target_ms": 88.926,
+        "render_to_request_ms": 84.94
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 25,
+        "host_frames": 600,
+        "compositor_matches": 598,
+        "compositor_fps": 59.8,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.701,
+        "compositor_audio_error_ms": 16.205,
+        "render_to_decoded_ms": 24.243,
+        "render_to_audio_target_ms": 88.936,
+        "render_to_request_ms": 84.944
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 35,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 74.795,
+        "compositor_audio_error_ms": 16.326,
+        "render_to_decoded_ms": 24.687,
+        "render_to_audio_target_ms": 88.919,
+        "render_to_request_ms": 84.937
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 45,
+        "host_frames": 600,
+        "compositor_matches": 600,
+        "compositor_fps": 60.0,
+        "acceptance_issues": [],
+        "render_to_compositor_ms": 75.09,
+        "compositor_audio_error_ms": 16.226,
+        "render_to_decoded_ms": 24.476,
+        "render_to_audio_target_ms": 88.904,
+        "render_to_request_ms": 84.937
+      }
+    ],
+    "summary": {
+      "profile": "direct-scene-avd36-2160p60-hevc-main-40M-refresh-rtp16k-phase85-bridge3-audiotrack-interactive-interactive-v1",
+      "windows": 10,
+      "mean_compositor_fps": 59.93,
+      "min_compositor_fps": 59.7,
+      "worst_compositor_p95_ms": 75.722,
+      "half_rate_seconds": 0,
+      "passed_windows": 10,
+      "passed_with_budget": 10,
+      "budget_breakdown": {
+        "matched": 5993,
+        "within": 5992,
+        "decoded_late": 0,
+        "audio_too_late": 0,
+        "no_suitable_slot": 0,
+        "earlier_slot_possible": 0,
+        "earlier_slot_occupied": 1,
+        "earlier_exceeds_lead": 0
+      },
+      "startup_underruns": 1,
+      "device_underruns": 0,
+      "resets": 0,
+      "network_drops": 0,
+      "deadline_skips": 0,
+      "late_drops": 0,
+      "recovery_drops": 0,
+      "missing_client_traces": 6,
+      "clocked_outputs": 5999,
+      "outputs_past_target": 0,
+      "late_suppressed": 0,
+      "input_wait_p95_ms": 0.366,
+      "input_copy_p95_ms": 0.061,
+      "decode_p95_ms": 8.889,
+      "render_to_compositor_p95_ms": 74.817,
+      "compositor_audio_error_p95_ms": 17.389,
+      "encoded_to_assembled_p95_ms": 4.207,
+      "assembled_to_submit_p95_ms": 0.419,
+      "render_to_audio_target_p50_ms": 89.811,
+      "render_to_decoded_p50_ms": 22.347,
+      "decode_to_target_p50_ms": 67.54,
+      "target_to_compositor_p50_ms": -16.442,
+      "requested_hold_p50_ms": 62.347,
+      "audio_buffer_p50_ms": 98.448
+    },
+    "matched_frames": 5993,
+    "pooled_p95_ms": 75.033,
+    "sessions": {
+      "coordinated-1": {
+        "max_draw_gap_ms": 17.344,
+        "max_presentation_gap_ms": 34.248,
+        "startup": {
+          "audioUnderruns": 1,
+          "audioResets": 0,
+          "audioNetworkDrops": 4
+        },
+        "matched": 2998,
+        "median_request_ms": 84.715,
+        "median_present_ms": 73.389,
+        "median_present_minus_request_ms": -11.31
+      },
+      "coordinated-2": {
+        "max_draw_gap_ms": 17.523,
+        "max_presentation_gap_ms": 33.991,
+        "startup": {
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 2
+        },
+        "matched": 2995,
+        "median_request_ms": 84.705,
+        "median_present_ms": 73.363,
+        "median_present_minus_request_ms": -11.346
+      }
+    },
+    "worst_window_p95_ms": 75.722
+  }
+}

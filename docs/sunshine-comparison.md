@@ -1,8 +1,37 @@
-# Sunshine 与当前游戏串流架构
+# SofaLink 与 Sunshine + Moonlight
 
-对照日期：2026-10-11。这里比较源码中的设计与本项目实际代码，未运行 Sunshine/Moonlight 的同场景性能基准，不能据此宣布谁延迟更低。Sunshine 是主机端；电视端应与 Moonlight 一起比较。
+## 2026-12-14 更新
 
-## 当前实际架构
+**在 Windows + NVIDIA + Android TV 这个组合上，SofaLink 已经能跑通低延迟串流的核心路径。现有数据还不能证明整套体验达到 Sunshine + Moonlight 的水平。** 本轮调度重构前的[4K60 H.264 动态桌面对照](sunshine-benchmark.md)中，SofaLink 的呈现帧率中位数为 50.3 fps，Sunshine + Moonlight 为 58.1 fps。尚缺同一电视、同一家庭网络的实测。下表按上游公开实现对照，本机安装的第三方 Sunshine 版本没有纳入计时。
+
+| 层 | SofaLink | Sunshine + Moonlight |
+| --- | --- | --- |
+| 主机与视频 | [Rust Direct](direct-media.md) 在 Windows 上用 D3D11、NVENC 和自有 RTP 封装。日常走 H.264，HEVC 仍限制为本机限时测试 | [Sunshine](https://github.com/SunshineStream/Sunshine) 提供 NVIDIA、AMD、Intel 和软件编码 |
+| 电视端 | Kotlin 控制层、[异步 MediaCodec 播放](decoder-deadlines.md)、AAudio 和 AudioTrack。日常使用 async，另有截止时间队列实验 | [Moonlight Android](https://github.com/moonlight-stream/moonlight-android) 有多种[帧节奏策略](https://github.com/moonlight-stream/moonlight-docs/wiki/Frequently-Asked-Questions)和设备兼容处理 |
+| 媒体与恢复 | Direct 默认使用独立 TCP 视频和 PCM 音频，可选 [UDP 视频、单片 XOR 纠错与 Opus](delivery.md)。丢失整帧后请求独立关键帧。音频仍走 TCP | [UDP 与前向纠错](https://github.com/SunshineStream/Sunshine/blob/master/src/stream.cpp)、[低延迟 Opus](https://github.com/SunshineStream/Sunshine/blob/master/src/audio.cpp)，支持[调节纠错冗余](https://docs.lizardbyte.dev/projects/sunshine/latest/md_docs_2configuration.html) |
+| 游戏输入与会话 | TV、TUI 和桌面游戏空间共享 Rust 会话逻辑。遥控器、键鼠和中断恢复有验证，原生虚拟手柄与固定游戏长时间验收待做 | 支持[虚拟手柄类型与驱动配置](https://docs.lizardbyte.dev/projects/sunshine/latest/md_docs_2configuration.html#gamepad)，有多平台客户端 |
+
+### Opus 会改变什么
+
+主机通过 WASAPI 取得系统音频，Direct 默认发送 48 kHz、双声道、每样本 16 位的原始 PCM，接收端通过 AAudio 或 AudioTrack 播放。[Opus](https://opus-codec.org/) 是一种适合交互音频的有损编解码器。[Sunshine 的音频实现](https://github.com/SunshineStream/Sunshine/blob/master/src/audio.cpp)使用 libopus 的受限低延迟模式，普通立体声有 96 kbps 配置。
+
+SofaLink 的 Rust 发送线程已接入 libopus，可选 5 ms 或 10 ms 双声道帧。电视端通过 JNI 解码，再用原有的音频时钟与播放队列。模拟器实测 Opus 净载荷约 96 kbps，PCM 约 1536 kbps。计入 24 字节应用头，5 ms 和 10 ms 两种 Opus 配置分别约为 134.4 和 115.2 kbps，另有 TCP/IP 开销。
+
+Opus 能省下带宽。实际延迟还取决于采集周期、TCP 等待、设备缓冲和合成器调度。[带声音的动态场景回归](delivery.md)能验证这些路径，但绕过桌面采集，不能和上面的无声桌面对照直接排名。
+
+### 怎样判断延迟是否相当
+
+[Moonlight 的性能统计说明](https://github.com/moonlight-stream/moonlight-docs/wiki/Frequently-Asked-Questions#latency-numbers)分别解释网络、解码、排队和渲染耗时。SofaLink 的[4K60 实验](coupled-playout.md)测量从主机绘制动态场景到 Android 模拟器 SurfaceFlinger 呈现的时间，绕过了桌面采集、真实家庭网络和面板。两者的起止点不同。任何单项耗时都不能代表手柄按下至电视发光的总时长。
+
+下一阶段的真机对照也可以不用商业游戏。让两套方案分别采集同一个全屏动态测试程序，画面显示逐帧编号，输入触发明暗切换与同步脉冲音。固定同一 PC、电视、刷新率、编码格式、码率、网络与电视游戏模式。用外部高速摄像设备同时拍到输入信号和面板，并采集声音。交换先后顺序，分别报告启动与稳态的按键到发光 P50/P95、卡顿、丢帧、声画差、断音和画质。再单独对比有线和 Wi-Fi 抖动条件。这个实验需让两边都经过桌面采集，当前直接向编码器送 GPU 场景的结果只用于项目内部回归。
+
+---
+
+## 2026-10-11 历史对照
+
+以下保留当时的 Python + GStreamer 路径供追溯。当前实现以[架构说明](architecture.md)为准。
+
+### 当时的实际架构
 
 实线是媒体 / 输入路径，虚线是会话控制或状态反馈。以下画的是正在使用的模拟器 TCP 会话；代码另有基础 UDP 视频选项，但尚无完整 FEC / 丢包恢复。
 
@@ -38,7 +67,7 @@ flowchart TB
 
 视频像素由原生 GStreamer / GPU 处理，不经过 Python 或 Rust core。音频 PCM 和主机测量探针仍接触 Python。Surface 反馈不是屏幕物理发光时间；图中的音频时钟驱动调度也不等于已经验收物理音画同步。
 
-## Sunshine + Moonlight Android 架构
+### Sunshine + Moonlight Android 架构
 
 这是 Windows 主机与 Android 客户端的简化架构，不代表所有平台使用相同捕获后端。
 
@@ -69,7 +98,7 @@ flowchart TB
 
 对应上游源码：文末 Windows 捕获、video.cpp、audio.cpp、stream.cpp、input.cpp 与 Moonlight Android 音频输出链接；颜色协商和解码器配置见 [MediaCodecDecoderRenderer.java](https://github.com/moonlight-stream/moonlight-android/blob/master/app/src/main/java/com/limelight/binding/video/MediaCodecDecoderRenderer.java)。
 
-## 优化顺序与验收
+### 优化顺序与验收
 
 | 优先级 | 改动 | 依据与验收 |
 |---|---|---|
@@ -101,7 +130,7 @@ PCM 立体声 48 kHz / 16 bit 的净负载为 1.536 Mbps。当前 Sunshine 源�
 
 下一步优先在真实 Fire TV 上用同一套采样验证实际音频模式、音画误差与延迟下限，再决定媒体传输与原生主机迁移的顺序；在当前模拟器上盲目压小缓冲已经测出断音和失同步。
 
-## 原始源码与官方说明
+### 原始源码与官方说明
 
 - [Sunshine Windows DXGI 捕获](https://github.com/LizardByte/Sunshine/blob/master/src/platform/windows/display_base.cpp)
 - [Sunshine 视频与编码器配置](https://github.com/LizardByte/Sunshine/blob/master/src/video.cpp)、[NVENC 实现](https://github.com/LizardByte/Sunshine/blob/master/src/nvenc/nvenc_base.cpp)

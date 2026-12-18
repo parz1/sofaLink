@@ -1,0 +1,144 @@
+{
+  "loss-opus5": {
+    "video_codec": "hevc",
+    "window_fps": 55.3,
+    "window_app_vsync_fps": 59.79,
+    "window_audio_error_ms": {
+      "p50": 3.842,
+      "p95": 14.983
+    },
+    "window_source": 591,
+    "window_decoded": 574,
+    "window_matched": 553,
+    "window_latency_ms": {
+      "p50": 135.205,
+      "p95": 151.004
+    },
+    "coverage_issues": [
+      "only 553/600 distinct compositor presentations"
+    ],
+    "fps": 53.96,
+    "gap95_ms": 21.25,
+    "presented": 949,
+    "audio_ms": 142.09,
+    "audio_codec": "opus5",
+    "audio_bytes": 210960,
+    "audio_drops": 8,
+    "queue_ms": 0.35,
+    "decode_ms": 8.0,
+    "audio_kbps": 96.0,
+    "audio_frames": 871424,
+    "audio_underruns": 0,
+    "window_source_underruns": 1,
+    "window_silence_frames": 472,
+    "window_audio_drops": 0,
+    "window_decoder_queue_ms": {
+      "p50": 0.322,
+      "p95": 62.533
+    },
+    "udp_sent": 72166,
+    "udp_received": 74980,
+    "repaired": 227,
+    "lost_frames": 12,
+    "keyframes": 12,
+    "resets": 0,
+    "injected": 207,
+    "delayed": 0,
+    "send_errors": 0,
+    "failed": []
+  },
+  "tcp-pcm": {
+    "video_codec": "hevc",
+    "window_fps": 59.8,
+    "window_app_vsync_fps": 59.62,
+    "window_audio_error_ms": {
+      "p50": 5.443,
+      "p95": 12.292
+    },
+    "window_source": 600,
+    "window_decoded": 600,
+    "window_matched": 598,
+    "window_latency_ms": {
+      "p50": 149.028,
+      "p95": 152.085
+    },
+    "coverage_issues": [],
+    "fps": 58.9,
+    "gap95_ms": 20.3,
+    "presented": 971,
+    "audio_ms": 143.3,
+    "audio_codec": "pcm",
+    "audio_bytes": 3336960,
+    "audio_drops": 7,
+    "queue_ms": 0.36,
+    "decode_ms": 7.91,
+    "audio_kbps": 1535.3,
+    "audio_frames": 850806,
+    "audio_underruns": 0,
+    "window_source_underruns": 1,
+    "window_silence_frames": 506,
+    "window_audio_drops": 0,
+    "window_decoder_queue_ms": {
+      "p50": 0.342,
+      "p95": 2.634
+    },
+    "udp_sent": 0,
+    "udp_received": 0,
+    "repaired": 0,
+    "lost_frames": 0,
+    "keyframes": 3,
+    "resets": 0,
+    "injected": 0,
+    "delayed": 0,
+    "send_errors": 0,
+    "failed": []
+  },
+  "udp-opus5": {
+    "video_codec": "hevc",
+    "window_fps": 55.4,
+    "window_app_vsync_fps": 59.86,
+    "window_audio_error_ms": {
+      "p50": 1.086,
+      "p95": 5.012
+    },
+    "window_source": 591,
+    "window_decoded": 575,
+    "window_matched": 554,
+    "window_latency_ms": {
+      "p50": 128.958,
+      "p95": 135.512
+    },
+    "coverage_issues": [
+      "only 554/600 distinct compositor presentations"
+    ],
+    "fps": 55.3,
+    "gap95_ms": 21.27,
+    "presented": 943,
+    "audio_ms": 137.96,
+    "audio_codec": "opus5",
+    "audio_bytes": 210600,
+    "audio_drops": 12,
+    "queue_ms": 0.42,
+    "decode_ms": 8.41,
+    "audio_kbps": 96.0,
+    "audio_frames": 868697,
+    "audio_underruns": 0,
+    "window_source_underruns": 5,
+    "window_silence_frames": 1108,
+    "window_audio_drops": 5,
+    "window_decoder_queue_ms": {
+      "p50": 0.35,
+      "p95": 48.198
+    },
+    "udp_sent": 72266,
+    "udp_received": 75051,
+    "repaired": 15,
+    "lost_frames": 14,
+    "keyframes": 10,
+    "resets": 0,
+    "injected": 0,
+    "delayed": 0,
+    "send_errors": 0,
+    "failed": []
+  }
+}
