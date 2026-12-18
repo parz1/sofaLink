@@ -23,6 +23,9 @@ if (!$HostIp) {
 }
 function Adb([string[]]$arguments) { & $adb @arguments; if($LASTEXITCODE -ne 0) {throw 'ADB command failed.'} }
 if ($Build -or !(Test-Path "$root/local/stream-build/streamlab.apk")) { & "$PSScriptRoot/build-client.ps1"; $Install=$true }
+. "$PSScriptRoot/session-lock.ps1"
+$reservation = Open-SofaSessionLock -Root $root
+try {
 Adb @('connect',$Device)
 Adb @('-s',$Device,'get-state')
 if($Install) {Adb @('-s',$Device,'install','-r',"$root/local/stream-build/streamlab.apk")}
@@ -38,4 +41,5 @@ try {
     if($LASTEXITCODE -ne 0) {throw 'Streaming host failed. See local/latest-stream.jsonl.'}
 }
 finally { & $adb -s $Device shell am force-stop dev.livingroom.streamlab }
+} finally { $reservation.Dispose() }
 & python "$PSScriptRoot/summarize.py" "$root/local/latest-stream.jsonl"

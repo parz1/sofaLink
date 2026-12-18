@@ -27,7 +27,7 @@ function Confirm-Tv {
 }
 function Save-Runtime {
     $runtimeFile=Join-Path $repoRoot 'local/emulator-runtime.json'
-    $runtimeConfig=if (Test-Path -LiteralPath $runtimeFile) {Get-Content -LiteralPath $runtimeFile -Raw | ConvertFrom-Json -AsHashtable} else {@{python=(Get-Command python.exe -ErrorAction Stop).Source}}
+    $runtimeConfig=if (Test-Path -LiteralPath $runtimeFile) {Get-Content -LiteralPath $runtimeFile -Raw | ConvertFrom-Json -AsHashtable} else {@{}}
     $tvProcess=@(Get-CimInstance Win32_Process -Filter "name='qemu-system-x86_64.exe'" | Where-Object { $_.CommandLine -match 'Livingroom_TV_API_36' })
     if ($tvProcess.Count -ne 1) {throw 'Unable to identify the TV emulator audio process'}
     $runtimeConfig.emulatorPid=$tvProcess[0].ProcessId

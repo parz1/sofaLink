@@ -11,6 +11,7 @@ import threading
 import time
 import queue
 from audio_transport import PcmServer
+from telemetry_transport import TelemetryAssembler
 
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLE = ROOT / "local/tools/gst-python"
@@ -41,6 +42,10 @@ def main():
     parser.add_argument("--vbv-frames", type=int, default=1,
                         help="rate-control capacity in frame budgets; does not add a raw video queue")
     parser.add_argument("--test-pattern", action="store_true")
+    parser.add_argument("--benchmark-black", action="store_true")
+    parser.add_argument("--benchmark-nv12", type=Path)
+    parser.add_argument("--check-plugins", action="store_true",
+                        help="check GStreamer registration without starting capture or listeners")
     parser.add_argument("--monitor-handle", type=lambda v: int(v, 0), default=0,
                         help="explicit HMONITOR selected by the Windows display adapter; no primary-screen fallback")
     parser.add_argument("--color-profile", choices=("sdr709", "goldfish-compat"), default="sdr709",
@@ -55,9 +60,12 @@ def main():
     parser.add_argument("--session-id", default="experiment")
     parser.add_argument("--control-stdin", action="store_true")
     parser.add_argument("--diagnostics", action="store_true", help="bounded per-frame diagnostic recording")
+    parser.add_argument("--quiet", action="store_true", help="write telemetry only to --log when launched without a console")
     parser.add_argument("--seconds", type=int, default=0, help="0: until Ctrl+C")
     parser.add_argument("--log", default=str(ROOT / "local/stream-host.jsonl"))
     args = parser.parse_args()
+    if args.benchmark_black and not args.test_pattern:
+        parser.error("--benchmark-black requires --test-pattern")
     if args.monitor_handle < 0 or (args.monitor_handle and args.test_pattern):
         parser.error("monitor-handle requires desktop capture and a positive native handle")
     if args.audio_include_pid and (args.audio_exclude_pid or args.audio_device or args.test_tone or args.no_audio):
@@ -80,8 +88,21 @@ def main():
     for name in ("nvd3d11h264enc", "d3d11convert", "rtph264pay", "udpsink"):
         if not Gst.ElementFactory.find(name):
             raise RuntimeError("Required GStreamer plugin unavailable: " + name)
-    source = (f"videotestsrc name=capture is-live=true pattern=ball ! video/x-raw,width={args.width},height={args.height},framerate={args.fps}/1 ! d3d11upload"
+    if args.check_plugins:
+        print("GStreamer and NVIDIA H.264 plugins found")
+        return
+    listen = "127.0.0.1" if args.device.is_loopback else "0.0.0.0"
+    pattern = "black ! video/x-raw,format=NV12" if args.benchmark_black else "ball ! video/x-raw"
+    source = (f"videotestsrc name=capture is-live=true pattern={pattern},width={args.width},height={args.height},framerate={args.fps}/1 ! d3d11upload"
               if args.test_pattern else f"d3d11screencapturesrc name=capture show-cursor=true ! videorate drop-only=true ! video/x-raw(memory:D3D11Memory),framerate={args.fps}/1")
+    if args.benchmark_nv12:
+        size = args.width * args.height * 3 // 2
+        length = args.benchmark_nv12.stat().st_size
+        if (not args.test_pattern or args.benchmark_black or not args.device.is_loopback
+                or args.width % 4 or not length or length % size):
+            parser.error("invalid local NV12 clip")
+        source = (f"filesrc name=clip blocksize={size} ! rawvideoparse format=nv12 width={args.width} "
+                  f"height={args.height} framerate={args.fps}/1 ! identity sync=true name=capture ! d3d11upload")
     # Capture, GPU conversion/scaling and NVENC stay in D3D11 memory.
     # Real TV uses standard limited BT.709 SDR metadata. Changing transfer alone
     # passed a fixed chart but did not fix normal desktop flicker; the current
@@ -96,7 +117,7 @@ def main():
         f"! video/x-h264,stream-format=byte-stream,alignment=au,profile={args.encoder_profile} "
         "! rtph264pay name=pay pt=96 mtu=1200 config-interval=-1 aggregate-mode=none timestamp-offset=0 "
         + (f"! udpsink host={args.device} port={args.port} sync=true async=false" if args.transport=="udp" else
-           f"! rtpstreampay ! tcpserversink host=0.0.0.0 port={args.port} sync=true async=false"))
+        f"! rtpstreampay ! tcpserversink host={listen} port={args.port} sync=true async=false"))
     if not args.no_audio:
         audio_source = f"audiotestsrc is-live=true samplesperbuffer={args.audio_rate//100} volume=0.02 wave=sine" if args.test_tone else "wasapi2src name=capture_audio loopback=true low-latency=true provide-clock=false slave-method=re-timestamp loopback-silence-on-device-mute=false"
         if not args.test_tone and args.audio_exclude_pid:
@@ -107,6 +128,8 @@ def main():
             f"! audio/x-raw,format=S16LE,rate={args.audio_rate},channels=2,layout=interleaved "
             "! appsink name=pcm emit-signals=true max-buffers=2 drop=true sync=false")
     pipeline = Gst.parse_launch(description)
+    if args.benchmark_nv12:
+        pipeline.get_by_name('clip').set_property('location', str(args.benchmark_nv12))
     if args.monitor_handle:
         capture = pipeline.get_by_name("capture")
         if not capture.find_property("monitor-handle"):
@@ -123,7 +146,8 @@ def main():
         event = {"host_monotonic_ns": time.perf_counter_ns(), "session_id": args.session_id, **event}
         line = json.dumps(event, ensure_ascii=False)
         with lock:
-            print(line, flush=True)
+            if not args.quiet:
+                print(line, flush=True)
             log.write(line + "\n")
             log.flush()
     loop = GLib.MainLoop()
@@ -186,7 +210,7 @@ def main():
         return Gst.PadProbeReturn.OK
     encoder.get_static_pad("sink").add_probe(Gst.PadProbeType.BUFFER, input_probe)
     encoder.get_static_pad("src").add_probe(Gst.PadProbeType.BUFFER, output_probe)
-    audio = PcmServer(args.device, diagnostics=args.diagnostics) if not args.no_audio else None
+    audio = PcmServer(args.device, diagnostics=args.diagnostics, listen=listen) if not args.no_audio else None
     media_offset = {"ns": 0, "known": False}
     def rtp_probe(pad, info):
         buffer = info.get_buffer()
@@ -228,14 +252,20 @@ def main():
     if audio: pipeline.get_by_name("pcm").connect("new-sample", pcm_sample)
     stopping = threading.Event()
     feedback = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    feedback.bind(("0.0.0.0", 5005))
+    feedback.bind((listen, 5005))
     feedback.settimeout(0.5)
     def feedback_worker():
+        errors = 0
+        assembler = TelemetryAssembler()
         while not stopping.is_set():
             try:
-                data, remote = feedback.recvfrom(4096)
+                # A complete UDP datagram can exceed the old 4 KiB diagnostics limit.
+                data, remote = feedback.recvfrom(65535)
                 received_ns = time.perf_counter_ns()
                 if remote[0] == str(args.device):
+                    data = assembler.accept(data, remote)
+                    if data is None:
+                        continue
                     metrics = json.loads(data)
                     if not isinstance(metrics, dict):
                         continue
@@ -257,8 +287,11 @@ def main():
                             emit({"type": "client", "metrics": metrics})
             except socket.timeout:
                 pass
-            except (ValueError, OSError):
+            except (ValueError, OSError) as error:
                 if stopping.is_set(): break
+                if errors < 5:
+                    emit({"type": "feedback_error", "message": str(error)})
+                errors += 1
     thread = threading.Thread(target=feedback_worker, daemon=True)
     thread.start()
     trace_stop = threading.Event()
