@@ -1,0 +1,59 @@
+[package]
+name = "sofalink-media-host"
+version = "0.2.0-alpha.1"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+# Native SDK dependencies stay out of the control workspace.
+[workspace]
+resolver = "3"
+
+[[bin]]
+name = "sofalink-media-host"
+path = "src/main.rs"
+required-features = ["native"]
+
+[[bin]]
+name = "sofalink-direct"
+path = "src/direct/main.rs"
+required-features = ["direct"]
+
+[[bin]]
+name = "sofalink-gpu-load"
+path = "src/gpu_load.rs"
+required-features = ["gpu-load"]
+
+[[bin]]
+name = "sofalink-scene-window"
+path = "src/scene_window.rs"
+required-features = ["gpu-load"]
+
+[features]
+gpu-load = ["direct", "windows/Win32_Graphics_Direct3D_Fxc", "windows/Win32_UI_WindowsAndMessaging", "windows/Win32_UI_HiDpi", "windows/Win32_System_Power"]
+direct = ["dep:opus", "clap/env", "dep:windows-core","dep:windows", "dep:nvidia-video-codec-sdk", "dep:libloading", "dep:ctrlc", "dep:sofalink-core"]
+default = ["native"]
+native = ["dep:gst", "dep:gst-app", "dep:gst-video", "dep:ctrlc", "dep:windows-sys", "dep:sofalink-core"]
+
+[dependencies]
+opus = { version = "=0.4.0", optional = true }
+sofalink-core = { path = "../../crates/core", optional = true }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
+socket2 = "0.6"
+ctrlc = { version = "3.5", optional = true }
+gst = { package = "gstreamer", version = "=0.24.5", optional = true }
+gst-app = { package = "gstreamer-app", version = "0.24", optional = true }
+gst-video = { package = "gstreamer-video", version = "0.24", optional = true }
+windows-sys = { version = "0.61", features = ["Win32_Graphics_Gdi"], optional = true }
+# Use the generated Windows ABI types only. Load nvEncodeAPI64 from System32 at runtime.
+nvidia-video-codec-sdk = { version = "=0.4.0", features = ["ci-check"], optional = true }
+libloading = { version = "0.8", optional = true }
+windows-core = { version = "0.62", optional = true }
+windows = { version = "0.62", optional = true, features = [
+  "Win32_Graphics_Direct3D11", "Win32_Graphics_Direct3D", "Win32_Graphics_Dxgi_Common",
+  "Win32_System_Threading", "Win32_Security", "Win32_Media_Audio", "Win32_Media_Multimedia", "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Performance", "Win32_Graphics_Gdi",
+] }
