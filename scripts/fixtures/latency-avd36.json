@@ -1,0 +1,10 @@
+{
+  "profile": "direct-dxgi640x360-avd36-720p30-baseline-8M-aaudio-vsync-v1",
+  "measured": "2026-12-14",
+  "gpu": "RTX 4070 SUPER",
+  "driver": "621.24",
+  "rounds": 3,
+  "render_to_codec_p95_ms": 133.48,
+  "duplicate_pct": 0.0,
+  "source_skipped_pct": 0.0
+}

@@ -1,0 +1,10 @@
+{
+  "profile": "direct-scene-avd36-2160p30-baseline-40M-aaudio-vsync-v1",
+  "measured": "2026-12-14",
+  "gpu": "RTX 4070 SUPER",
+  "driver": "621.24",
+  "rounds": 3,
+  "render_to_codec_p95_ms": 136.977,
+  "duplicate_pct": 0,
+  "source_skipped_pct": 0
+}
