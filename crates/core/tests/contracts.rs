@@ -392,6 +392,10 @@ fn recovery_invalidates_old_feedback_and_requires_fresh_progress() {
     );
     observe(&mut core, token, 2_400, sample(1, 60, 48_000));
     assert_eq!(core.snapshot().phase, Phase::WaitingMedia);
-    observe(&mut core, token, 2_500, sample(2, 120, 96_000));
+    // The new decoder can still be warming up after the audio device starts.
+    observe(&mut core, token, 2_500, sample(2, 60, 96_000));
+    assert_eq!(core.snapshot().phase, Phase::WaitingMedia);
+    assert!(!core.snapshot().can(Command::Recover));
+    observe(&mut core, token, 2_600, sample(3, 120, 144_000));
     assert_eq!(core.snapshot().phase, Phase::Playing);
 }

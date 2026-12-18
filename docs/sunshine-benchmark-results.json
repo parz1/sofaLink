@@ -1,0 +1,210 @@
+[
+  {
+    "boot": 1,
+    "trial": "direct-1",
+    "desktop": "2560x1440",
+    "source_fps": 60.04,
+    "present_count": 423,
+    "seconds": 10.664,
+    "fps": 39.67,
+    "gap_p95_ms": 49.1,
+    "max_gap_ms": 157.36,
+    "over_25_ms": 173,
+    "samples": 40,
+    "age_p50_ms": [
+      326.79,
+      336.52
+    ],
+    "age_p95_ms": [
+      395.54,
+      406.57
+    ],
+    "probe_p95_ms": 19.57,
+    "direct_diagnostics": {
+      "median_encoded_fps": 59.82,
+      "median_encoder_p50_ms": 7.68,
+      "median_queue_p50_ms": 61.09,
+      "median_decode_p50_ms": 56.0,
+      "resets": 0,
+      "drops": 0
+    }
+  },
+  {
+    "boot": 1,
+    "trial": "sunshine-1",
+    "desktop": "2560x1440",
+    "source_fps": 60.03,
+    "present_count": 592,
+    "seconds": 10.416,
+    "fps": 56.84,
+    "gap_p95_ms": 30.43,
+    "max_gap_ms": 36.24,
+    "over_25_ms": 33,
+    "samples": 40,
+    "age_p50_ms": [
+      50.7,
+      59.63
+    ],
+    "age_p95_ms": [
+      56.24,
+      71.57
+    ],
+    "probe_p95_ms": 16.69
+  },
+  {
+    "boot": 1,
+    "trial": "sunshine-2",
+    "desktop": "2560x1440",
+    "source_fps": 60.04,
+    "present_count": 592,
+    "seconds": 10.067,
+    "fps": 58.8,
+    "gap_p95_ms": 19.28,
+    "max_gap_ms": 56.44,
+    "over_25_ms": 14,
+    "samples": 40,
+    "age_p50_ms": [
+      51.75,
+      61.1
+    ],
+    "age_p95_ms": [
+      58.4,
+      90.81
+    ],
+    "probe_p95_ms": 36.26
+  },
+  {
+    "boot": 1,
+    "trial": "direct-2",
+    "desktop": "2560x1440",
+    "source_fps": 60.03,
+    "present_count": 550,
+    "seconds": 10.213,
+    "fps": 53.86,
+    "gap_p95_ms": 39.07,
+    "max_gap_ms": 58.02,
+    "over_25_ms": 55,
+    "samples": 40,
+    "age_p50_ms": [
+      57.3,
+      63.28
+    ],
+    "age_p95_ms": [
+      63.28,
+      85.75
+    ],
+    "probe_p95_ms": 26.67,
+    "direct_diagnostics": {
+      "median_encoded_fps": 59.99,
+      "median_encoder_p50_ms": 7.73,
+      "median_queue_p50_ms": 0.25,
+      "median_decode_p50_ms": 10.07,
+      "resets": 0,
+      "drops": 0
+    }
+  },
+  {
+    "boot": 2,
+    "trial": "sunshine-1",
+    "desktop": "2560x1440",
+    "source_fps": 60.04,
+    "present_count": 605,
+    "seconds": 10.524,
+    "fps": 57.49,
+    "gap_p95_ms": 22.33,
+    "max_gap_ms": 45.59,
+    "over_25_ms": 26,
+    "samples": 40,
+    "age_p50_ms": [
+      55.05,
+      63.08
+    ],
+    "age_p95_ms": [
+      67.0,
+      88.56
+    ],
+    "probe_p95_ms": 15.74
+  },
+  {
+    "boot": 2,
+    "trial": "direct-1",
+    "desktop": "2560x1440",
+    "source_fps": 60.04,
+    "present_count": 537,
+    "seconds": 10.315,
+    "fps": 52.06,
+    "gap_p95_ms": 35.07,
+    "max_gap_ms": 60.01,
+    "over_25_ms": 64,
+    "samples": 40,
+    "age_p50_ms": [
+      62.07,
+      72.27
+    ],
+    "age_p95_ms": [
+      73.5,
+      89.18
+    ],
+    "probe_p95_ms": 23.37,
+    "direct_diagnostics": {
+      "median_encoded_fps": 60.0,
+      "median_encoder_p50_ms": 7.76,
+      "median_queue_p50_ms": 0.26,
+      "median_decode_p50_ms": 10.93,
+      "resets": 0,
+      "drops": 0
+    }
+  },
+  {
+    "boot": 2,
+    "trial": "direct-2",
+    "desktop": "2560x1440",
+    "source_fps": 60.04,
+    "present_count": 509,
+    "seconds": 10.484,
+    "fps": 48.55,
+    "gap_p95_ms": 42.94,
+    "max_gap_ms": 97.0,
+    "over_25_ms": 85,
+    "samples": 40,
+    "age_p50_ms": [
+      72.27,
+      87.9
+    ],
+    "age_p95_ms": [
+      114.05,
+      123.33
+    ],
+    "probe_p95_ms": 31.51,
+    "direct_diagnostics": {
+      "median_encoded_fps": 60.0,
+      "median_encoder_p50_ms": 7.7,
+      "median_queue_p50_ms": 0.36,
+      "median_decode_p50_ms": 13.28,
+      "resets": 0,
+      "drops": 0
+    }
+  },
+  {
+    "boot": 2,
+    "trial": "sunshine-2",
+    "desktop": "2560x1440",
+    "source_fps": 60.03,
+    "present_count": 602,
+    "seconds": 10.165,
+    "fps": 59.22,
+    "gap_p95_ms": 18.43,
+    "max_gap_ms": 33.75,
+    "over_25_ms": 7,
+    "samples": 40,
+    "age_p50_ms": [
+      56.37,
+      62.39
+    ],
+    "age_p95_ms": [
+      61.96,
+      79.4
+    ],
+    "probe_p95_ms": 23.32
+  }
+]

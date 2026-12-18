@@ -14,8 +14,11 @@ try {
         'sofalink-core' = @()
         'sofalink-simulator' = @('sofalink-core')
         'sofalink-input' = @('sofalink-core')
-        'sofalink-emulator' = @('sofalink-core','sofalink-input')
+        'sofalink-media' = @('sofalink-core')
+        'sofalink-emulator' = @('sofalink-core','sofalink-input','sofalink-media')
         'sofalink-tui' = @('sofalink-core', 'sofalink-simulator', 'sofalink-emulator')
+        'sofalink-host' = @('sofalink-core','sofalink-emulator','sofalink-input')
+        'sofalink-desktop' = @('sofalink-core','sofalink-input','sofalink-media')
     }
     $workspaceNames = @($metadata.packages.name)
     foreach ($package in $metadata.packages) {

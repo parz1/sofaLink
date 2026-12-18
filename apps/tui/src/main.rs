@@ -29,10 +29,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut report = None;
     let mut out = std::path::PathBuf::from("local/diagnostics");
     let args: Vec<_> = std::env::args().skip(1).collect();
+    if args == ["--emulator-test"] {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()?;
+        let mut app = App::emulator(Config::emulator_test(root)?)?;
+        return sofalink_tui::verify::run(&mut app).map_err(Into::into);
+    }
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--help" | "help" => {
+                println!(
+                    "--emulator-test 单独使用，验证已启动的专用 AVD 上的 720p30 测试源与中断恢复。"
+                );
                 println!(
                     "音视频请求：--fire-tv <IPv4> --stream-request <JSON>；省略时使用 core 默认目标。JSON 包含 version、video、bitrate_kbit、color、audio。"
                 );

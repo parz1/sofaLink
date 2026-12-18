@@ -1,12 +1,64 @@
 # 家庭娱乐控制架构
 
-sofaLink 负责协调电脑和客厅设备。Rust 主线已在 Windows、Android TV 模拟器和真实 Fire TV 上验证音视频会话。Python 控制原生 GStreamer 主机管线，Java/C 客户端执行硬件解码和音频输出，均通过设备后端接入 core。Rust 媒体引擎迁移仍是后续工作。适配范围、能力协商与平台边界见 [设备适配设计](device-adaptation.md)。
+sofaLink 负责协调电脑和客厅设备。Rust 主线已在 Windows、Android TV 模拟器和真实 Fire TV 上验证音视频会话。默认使用 [Direct](direct-media.md)，也可选 [Rust + GStreamer](../apps/media-host/README.md) 或 Python + GStreamer。[电视端](../experiments/stream/client/README.md)采用 Kotlin 控制会话，Java/C 播放器执行硬件解码和音频输出，均通过设备后端接入 core。电视、TUI 和桌面游戏空间共用 [Rust 媒体进程管理](../crates/media/src/host.rs)。[三后端回归](android-tv-emulator.md)覆盖模拟器合成信号，真实 Fire TV 的验证记录来自 Python 主机。适配范围、能力协商与平台边界见 [设备适配设计](device-adaptation.md)。
 
 工程哲学：底层实现一切向着性能，GUI 一切向着直观。底层通过硬件路径、有界缓冲和分段测量验证选择；界面提供清楚的连接、开始、结束与错误状态，技术细节保留在诊断入口。
 
 设备探测、版本化音视频请求、纯协商规则、实际计划与共享快照已接入；当前接口和 Windows / Fire TV 回归见 [通用音视频协商](media-negotiation-2026-10-12.md)。
 
-`crates/core` 是唯一的主线状态来源，既不依赖终端，也不执行设备 I/O。`crates/simulator` 实现模拟后端，`crates/emulator` 负责实际设备与进程 I/O；`apps/tui` 使用与未来桌面应用相同的 Runtime、Command 和 Snapshot。Fire TV 已验证电视有声、电脑静音、颜色稳定和异常恢复；物理音画同步偏差与电视显示延迟仍需进一步测量。
+`crates/core` 是唯一的主线状态来源，既不依赖终端，也不执行设备 I/O。`crates/simulator` 实现模拟后端，`crates/emulator` 负责实际设备与进程 I/O；`apps/tui` 通过 Runtime、Command 和 Snapshot 控制会话。Fire TV 已验证电视有声、电脑静音、颜色稳定和异常恢复；物理音画同步偏差与电视显示延迟仍需进一步测量。
+
+## 一次串流经过哪些模块
+
+电视端和 Windows 端各有一个控制入口。运行中的音视频直接在媒体进程和播放器之间传输，控制入口消费会话状态和反馈。下图为 Direct 路径。
+
+```mermaid
+flowchart LR
+    subgraph PC["Windows"]
+        Host["apps/host · Rust 主机"]
+        Core["crates/core · 会话状态机"]
+        Runtime["设备适配与进程管理"]
+        Direct["sofalink-direct"]
+        Video["D3D11 → NV12 → NVENC"]
+        Audio["WASAPI → PCM 或 Opus"]
+        Host <--> Core
+        Core <--> Runtime
+        Runtime --> Direct
+        Direct --> Video
+        Direct --> Audio
+    end
+    subgraph TV["Android TV"]
+        UI["Kotlin · LauncherActivity / HostControl"]
+        FEC["NDK 批量接收 → FecReceiver"]
+        FEC --> RTP["Java · RtpAssembler"]
+        Queue["VideoQueue · 截止时间和关键帧恢复"]
+        Codec["VideoDecoder · MediaCodec 回调"]
+        Screen["Surface → SurfaceFlinger"]
+        PCM["PcmStream → PcmPlayer"]
+        Device["AAudio / AudioTrack"]
+        Clock["AudioClock"]
+        Schedule["PresentationClock"]
+        RTP --> Queue --> Codec --> Schedule --> Screen
+        Clock -->|异步解码的入队目标| Queue
+        PCM --> Device
+        Device -->|播放位置和时间戳| Clock
+        Clock -->|音频目标| Schedule
+    end
+    UI <-->|TCP 47990| Host
+    Video -->|TCP 在途上限 2 帧| Send["RTP 封包与发送线程"]
+    Send -->|TCP 5004| RTP
+    Video -->|SLF1 over UDP 5004| FEC
+    Audio -->|TCP 5006| PCM
+    TV -.->|UDP 5005 反馈与诊断| Direct
+```
+
+- **会话**。电视的 Kotlin 控制层提交命令并展示快照。Windows 的 Rust 主机、终端和原生桌面浮窗复用会话逻辑及媒体进程管理。媒体进程单独运行，异常和恢复由控制层处理。启动进程并不代表播放成功，必须看到音视频实际进度。
+- **视频**。日常桌面路径采集屏幕，基准用 GPU 动态场景替代采集。Direct 的 [TCP 发送线程](sender-window.md)把编码后的访问单元封装成带两字节长度的 RTP 包。默认将 NVENC 到发送完成的在途量限制为 2 帧，容量满时在编码前跳过新画面。接收线程把完整帧交给有界队列。专用线程接收 MediaCodec 回调，输入缓冲与帧都就绪时才提交，输出可用时独立安排呈现。默认使用异步解码和在途限流，按音频目标或接收时间判断过期，保留参考帧依赖。[UDP 模式](delivery.md)先纠错、恢复完整帧再解析 RTP。基准保留轮询对照，通过 SurfaceFlinger 核对呈现。详见[异步解码与截止时间](decoder-deadlines.md)。
+- **音频**。日常主机采集 WASAPI，基准生成每包 10 ms 的测试音。主机有独立的发送线程。支持 PCM 或[协商 Opus](delivery.md)，电视通过 JNI 解压 Opus 后复用 PCM 播放路径。电视上的单个音频工作线程通过 `PcmStream` 读取完整包，`PcmPlayer` 处理连续性、设备生命周期与时钟发布，`AudioOutput` 负责 AAudio JNI 或 AudioTrack。音频与视频分开排队，避免大视频帧阻塞同一条连接上的声音。
+- **同步**。`TrackPolicy` 区分 AudioTrack 设备缓冲、开播预填和跳包映射。分段路径由 `TrackTimeline` 将设备帧位置映射到媒体时间。`AudioClock` 计算与视频 RTP 时间戳对应的音频目标。`PresentationClock` 选择请求时刻。原始音频目标、请求时刻、实际合成时刻分别记录，能区分音频真正变快和画面提前显示。模拟器可选[联合调度实验](coupled-playout.md)。[interactive 模式](interactive-playout.md)用音频余量和显示时隙控制短时调速。[coordinated 实验](coordinated-playout.md)还把电视请求时隙映射到主机单调时钟，Direct 小步调整动态场景的绘制时间，视频 PTS 和 RTP 同步移动。60 fps 的 SurfaceView 会请求匹配的刷新频率，应用连续半速且解码正常时有限次重试。
+- **测试**。Gradle 的 `:protocol` 在 JVM 上验证分包、时钟与调度算法。`:app` 接入 Android 设备。PowerShell 管理构建、会话锁和一次性 AVD，Python 编排基准、对齐原始帧和判定结果。日常 Direct 串流无需 Python 和 GStreamer 处理音视频。
+
+基准会直接启动 Direct 和播放器，绕过配对与控制流程。它的延迟结果不包含真实游戏输入、桌面采集、家庭网络、扬声器或面板。控制链路由 `./scripts/test.ps1 -Suite All` 独立覆盖。4K60 HEVC 和本轮提前选帧仅用于实验，见[80 ms 目标与对照记录](4k60-80ms.md)。
 
 ## 模块与边界
 
@@ -18,11 +70,12 @@ sofaLink 负责协调电脑和客厅设备。Rust 主线已在 Windows、Android
 | `crates/input` / Rust | 独立输入回传协议、按键状态与断线释放、Windows 扫描码/鼠标注入；已实现 |
 | `apps/tui` / Rust + Ratatui | 呈现快照与提交命令；已实现 |
 | Fire TV backend | 已在 `crates/emulator` 内接入真实电视控制、客户端能力预检与音视频反馈；后续拆分适配器 |
-| Media engine / Rust + GStreamer | 捕获、硬件编码、传输与同步；待迁移实验 |
-| Desktop UI / TypeScript + Tauri | 共用 core，提供游戏库与媒体库入口；未实现 |
+| Media engine / Rust + GStreamer | 可选子进程，负责采集、硬件编码、音视频传输与时钟同步 |
+| Media engine / Rust Direct | 默认媒体进程，使用 D3D11、NVENC、WASAPI 和 Rust RTP 实现 |
+| `apps/desktop` / Rust | Windows 原生浮窗，管理游戏空间、虚拟屏幕和窗口焦点 |
 | Media provider | 连接 Jellyfin 等服务，提供目录、元数据、鉴权与播放资源；未实现 |
 
-核心状态和命令支持 serde 序列化，快照包含 schema_version、revision、会话/代次标识、音画状态、资源状态、问题和 available_commands。后续桌面壳通过同一 Runtime 调用；IPC 传输和 TypeScript 类型生成尚未实现。TUI 不复制状态机，也不自行推断恢复按钮是否可用。
+核心状态和命令支持 serde 序列化，快照包含 schema_version、revision、会话/代次标识、音画状态、资源状态、问题和 available_commands。TUI 直接使用快照中可用的会话操作。
 
 ## 会话流程
 

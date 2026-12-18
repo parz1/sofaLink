@@ -4,7 +4,7 @@
 
 独立实现Windows主机与Fire TV客户端，不依赖Sunshine或Moonlight运行。音频采用WASAPI loopback、PCM传输、AAudio/AudioTrack输出，实际同步播放及电脑静音恢复已验证；物理音画偏差仍需关联声画素材测量。手柄回传和游戏库尚未实现。工程原则：**底层实现一切向着性能，GUI 一切向着直观。**
 
-当前开发主线采用 [Rust core、状态模拟器和 TUI](../../docs/rust-core.md)。本目录的 Python/Java/C 媒体实验已被 Android TV 设备后端复用，默认入口可运行实际音视频。纯状态模拟器与设备模式分别标注；Android TV 软件解码的结果不代表 Fire TV 的音视频问题已解决。
+当前开发主线采用 [Rust core、状态模拟器和 TUI](../../docs/rust-core.md)。本目录的 Python/Kotlin/Java/C 媒体实验已被 Android TV 设备后端复用，默认入口可运行实际音视频。纯状态模拟器与设备模式分别标注；Android TV 软件解码的结果不代表 Fire TV 的音视频问题已解决。
 
 正常桌面的显示路径诊断可在启动 TUI 前设置 `$env:LIVINGROOM_TEXTURE_VIDEO='1'`，改用 TextureView；设置为 `0` 或移除该变量恢复默认 SurfaceView。此选项用于实机对照，TextureView 实际更新可能低于 60 fps；core 仍依据实际播放反馈管理开始、恢复和电脑静音。
 
@@ -14,7 +14,7 @@ Fire TV正常策略为公共profile、无限GOP、一帧VBV和按需IDR恢复，
 
 ## 运行
 
-本机工具链和 APK 已准备好，Fire TV 已安装 `sofaLink Stream Lab`。从项目根目录运行：
+先按照 [首次运行](../../docs/getting-started.md) 准备本机工具链、构建并安装客户端；以下命令假设这些步骤已经完成。从项目根目录运行：
 
 ```powershell
 # 使用 config.local.json 中的设备，启动桌面串流，60 秒后停止并退出客户端
@@ -33,7 +33,7 @@ Fire TV正常策略为公共profile、无限GOP、一帧VBV和按需IDR恢复，
 ./experiments/stream/run.ps1 -Build -Install -Seconds 60
 ```
 
-新电脑先安装 Python 和 .NET 9 SDK，再运行 `./experiments/stream/setup.ps1`。脚本将官方 GStreamer 1.28.7 Python 包、OpenJDK 17、Android API 35 与 Build Tools 35 下载到被 Git 忽略的 `local/tools`，不修改系统 PATH。随后运行 `./experiments/stream/run.ps1 -Device 192.168.1.50 -Build -Install`，替换示例地址并在设备上完成首次 ADB 授权。可用 `-HostIp` 指定电脑网卡地址；默认按通往设备的路由自动选取。
+新电脑先安装 Python 和 .NET 9 SDK，再运行 `./experiments/stream/setup.ps1 -GStreamer`。脚本将官方 GStreamer 1.28.7 Python 包、OpenJDK 17 和 Platform Tools 下载到被 Git 忽略的 `local/tools`，不修改系统 PATH。按 [Android 工程](client/README.md)准备 SDK 和 NDK。随后运行 `./experiments/stream/run.ps1 -Device 192.168.1.50 -Build -Install`，替换示例地址并在设备上完成首次 ADB 授权。可用 `-HostIp` 指定电脑网卡地址；默认按通往设备的路由自动选取。
 
 视频端口为 5004，TCP 模式由客户端连接电脑；UDP 模式由电脑向客户端发送。统计通过 UDP 5005 回传。电脑防火墙若阻止相应入站连接，需要放行所用 Python 程序或对应端口。统计回传失败时可通过 `adb logcat -s StreamLab:I` 查看客户端日志。实验协议不提供配对和加密，使用范围为可信局域网。
 
@@ -52,7 +52,7 @@ DXGI / D3D11 捕获 → videorate → D3D11 GPU 缩放与 NV12 转换
 - 固定 1920×1080、60 fps、H.264 High、20 Mbps；NVENC P4、超低延迟模式、零 B 帧、零前瞻、4帧预算 VBV、120帧 GOP。静态图连续截图证实 P4 比 P1 减少细节像素变化；新的编码组合通过正常桌面不闪动观察。主机参数 `--encoder-preset p1` 和 profile/GOP/VBV 参数保留对照入口。模拟器仍为 Baseline、15帧 GOP、1帧预算 VBV，避免把实机结果外推给软件解码。
 - 编码前只允许最多一帧原始图像排队，可丢旧原始帧。编码后的预测帧不能随意丢弃，客户端发生损坏或积压时等待 IDR，并清理解码器状态。
 - UDP 乱序最多等待 2 ms、最多保存 8 个包；无重传、FEC 或拥塞控制。TCP 用于可靠链路对照，可能在丢包时发生队头阻塞，不能据此推断公网或所有网络上的游戏性能。
-- 自写 Java 客户端直接调用 Fire TV 的 MediaCodec 硬件解码器，不通过 WebView 或通用播放器。压缩数据组帧与入队仍有内存复制；没有在 Java 层搬运解码后的原始图像。
+- 电视控制层由 Kotlin 实现，Java 播放器直接调用 Fire TV 的 MediaCodec 硬件解码器，不通过 WebView 或通用播放器。压缩数据组帧与入队仍有内存复制；没有在 Java 层搬运解码后的原始图像。
 - UI 只显示连接、尺寸、实际帧率、客户端延迟和丢帧，OK 隐藏，返回退出。完整解码器信息保留在诊断日志。
 
 ## 延迟数据的边界

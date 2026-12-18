@@ -42,7 +42,7 @@ pub fn run(app: &mut App) -> Result<(), String> {
                     "{}",
                     serde_json::to_string(&snapshot).map_err(|e| e.to_string())?
                 );
-                let screen = render_text(app, 90, 25).map_err(|e| e.to_string())?;
+                let Ok(screen) = render_text(app, 90, 25);
                 if screen.contains("合成测试数据") || screen.contains("模拟呈现") {
                     return Err("设备 TUI 错误标注为模拟数据".into());
                 }

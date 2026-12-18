@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "audio_ring.h"
-typedef struct { AAudioStream *stream; AudioRing ring; atomic_int error; int requested, started, prime; } Output;
+typedef struct { AAudioStream *stream; AudioRing ring; atomic_int error; int started, adaptive; uint32_t prime; } Output;
 static Output *output(jlong handle) { return (Output *)(intptr_t)handle; }
 static aaudio_data_callback_result_t consume(AAudioStream *stream, void *context, void *data, int32_t frames) {
     ring_consume(&((Output *)context)->ring, data, (uint32_t)frames);
@@ -12,17 +12,7 @@ static aaudio_data_callback_result_t consume(AAudioStream *stream, void *context
 static void failed(AAudioStream *stream, void *context, aaudio_result_t result) {
     atomic_store_explicit(&((Output *)context)->error, result, memory_order_release);
 }
-static int start_ready(Output *v) {
-    uint32_t queued = atomic_load_explicit(&v->ring.write, memory_order_acquire)
-        - atomic_load_explicit(&v->ring.read, memory_order_acquire);
-    if (v->requested && !v->started && queued >= (uint32_t)v->prime) {
-        int result = AAudioStream_requestStart(v->stream);
-        if (result != AAUDIO_OK) return result;
-        v->started = 1;
-    }
-    return AAUDIO_OK;
-}
-JNIEXPORT jlong JNICALL Java_dev_livingroom_streamlab_AudioOutput_openNative(JNIEnv *env, jclass cls, jboolean exclusive, jint device, jint sample_rate) {
+JNIEXPORT jlong JNICALL Java_dev_livingroom_streamlab_AudioOutput_openNative(JNIEnv *env, jclass cls, jboolean exclusive, jint device, jint sample_rate, jboolean adaptive, jint half_bursts) {
     if (sample_rate != 44100 && sample_rate != 48000) return 0;
     AAudioStreamBuilder *builder = NULL;
     Output *v = calloc(1, sizeof(*v));
@@ -54,10 +44,10 @@ JNIEXPORT jlong JNICALL Java_dev_livingroom_streamlab_AudioOutput_openNative(JNI
         AAudioStream_close(v->stream); free(v); return 0;
     }
     ring_init_format(&v->ring, limit, 0, (uint32_t)sample_rate);
-    /* Prime both bursts on a slow backend before its initial device fill.
-     * Fast devices retain a 10 ms startup threshold within the 20 ms ring. */
-    v->prime = burst > sample_rate / 100 ? burst * 2 : sample_rate / 100;
-    AAudioStream_setBufferSizeInFrames(v->stream, burst * 2);
+    v->adaptive = adaptive;
+    if (adaptive) ring_adapt(&v->ring, (uint32_t)burst);
+    v->prime = burst > sample_rate / 100 ? (uint32_t)burst * 2 : (uint32_t)sample_rate / 100;
+    AAudioStream_setBufferSizeInFrames(v->stream, burst * half_bursts / 2);
     return (jlong)(intptr_t)v;
 }
 JNIEXPORT jint JNICALL Java_dev_livingroom_streamlab_AudioOutput_writeNative(JNIEnv *env, jclass cls, jlong handle, jbyteArray bytes, jint offset, jint length, jlong media) {
@@ -75,15 +65,28 @@ JNIEXPORT jint JNICALL Java_dev_livingroom_streamlab_AudioOutput_writeNative(JNI
     if (frames > first) (*env)->GetByteArrayRegion(env, bytes, offset + first * 4, (frames - first) * 4, (jbyte *)v->ring.samples);
     if ((*env)->ExceptionCheck(env)) return -1;
     ring_publish(&v->ring, write, frames, media);
-    error = start_ready(v);
-    return error < 0 ? error : (jint)frames * 4;
+    /* Start only once real media fills the initial budget. No silent pre-roll. */
+    if (!v->started && v->ring.limit - ring_space(&v->ring) >= v->prime) {
+        error = AAudioStream_requestStart(v->stream);
+        if (error != AAUDIO_OK) return error;
+        v->started = 1;
+    }
+    return (jint)frames * 4;
 }
 JNIEXPORT jboolean JNICALL Java_dev_livingroom_streamlab_AudioOutput_timestampNative(JNIEnv *env, jclass cls, jlong handle, jlongArray values) {
     Output *v = output(handle); int64_t frame, time, pcm, media;
     if (AAudioStream_getTimestamp(v->stream, CLOCK_MONOTONIC, &frame, &time) != AAUDIO_OK) return JNI_FALSE;
     if (!ring_timestamp(&v->ring, frame, &pcm, &media)) return JNI_FALSE;
-    jlong result[3] = {pcm, time, media};
-    (*env)->SetLongArrayRegion(env, values, 0, 3, result); return JNI_TRUE;
+    /* Snapshot the app queue and device counters on the producer, never on
+     * the real-time thread. All device positions share the stream epoch. */
+    /* A callback may already contain a new media span the device will play
+     * after this timestamp. Predict that boundary without advancing PCM proof. */
+    AudioSegment next = v->ring.next_span;
+    int64_t lead = next.device > frame ? (next.device - frame) * 1000000000LL / v->ring.sample_rate : 0;
+    jlong result[] = {pcm, time, media, v->ring.limit - ring_space(&v->ring),
+                      AAudioStream_getFramesWritten(v->stream),
+                      AAudioStream_getFramesRead(v->stream), frame, next.media, lead};
+    (*env)->SetLongArrayRegion(env, values, 0, sizeof(result) / sizeof(result[0]), result); return JNI_TRUE;
 }
 JNIEXPORT jint JNICALL Java_dev_livingroom_streamlab_AudioOutput_statNative(JNIEnv *env, jclass cls, jlong handle, jint kind) {
     Output *v = output(handle); AAudioStream *s = v->stream;
@@ -97,6 +100,8 @@ JNIEXPORT jint JNICALL Java_dev_livingroom_streamlab_AudioOutput_statNative(JNIE
     if (kind == 8) return v->ring.limit;
     if (kind == 9) return AAudioStream_getDeviceId(s);
     if (kind == 10) return AAudioStream_getSharingMode(s);
+    if (kind == 11) return atomic_load_explicit(&v->ring.target, memory_order_relaxed);
+    if (kind == 12) return atomic_load_explicit(&v->ring.rate_ppm, memory_order_relaxed);
     return AAudioStream_getPerformanceMode(s);
 }
 static int wait_state(AAudioStream *s, aaudio_stream_state_t target) {
@@ -111,7 +116,6 @@ static int wait_state(AAudioStream *s, aaudio_stream_state_t target) {
 }
 JNIEXPORT jint JNICALL Java_dev_livingroom_streamlab_AudioOutput_commandNative(JNIEnv *env, jclass cls, jlong handle, jint command) {
     Output *v = output(handle); AAudioStream *s = v->stream; int result;
-    if (command == 0) { v->requested = 1; return start_ready(v); }
     if (command == 1) {
         if (v->started) {
             result = AAudioStream_requestPause(s); if (result != AAUDIO_OK) return result;
@@ -120,8 +124,10 @@ JNIEXPORT jint JNICALL Java_dev_livingroom_streamlab_AudioOutput_commandNative(J
             result = wait_state(s, AAUDIO_STREAM_STATE_FLUSHED); if (result != AAUDIO_OK) return result;
         }
         ring_init_format(&v->ring, v->ring.limit, AAudioStream_getFramesWritten(s), (uint32_t)AAudioStream_getSampleRate(s));
-        v->requested = v->started = 0; return AAUDIO_OK;
+        if (v->adaptive) ring_adapt(&v->ring, (uint32_t)AAudioStream_getFramesPerBurst(s));
+        v->started = 0; return AAUDIO_OK;
     }
+    if (command != 2) return AAUDIO_ERROR_ILLEGAL_ARGUMENT;
     result = AAudioStream_close(s);
     if (result == AAUDIO_OK) free(v); /* Never free userdata while a callback can still run. */
     return result;

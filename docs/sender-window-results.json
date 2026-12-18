@@ -1,0 +1,894 @@
+{
+  "folder": "20261215-113242-376",
+  "avd": {
+    "send-0": {
+      "window": 0,
+      "session": {
+        "draw": {
+          "max_ms": 19.848,
+          "over_50_ms": 0
+        },
+        "present": {
+          "max_ms": 47.321,
+          "over_50_ms": 0
+        },
+        "surface": {
+          "max_ms": 45.458,
+          "over_50_ms": 0
+        },
+        "sender": {
+          "completed": 3540,
+          "errors": 0,
+          "max_loop_ns": 16927300,
+          "peak": 1,
+          "skipped": 0
+        },
+        "send_queue_ms": {
+          "p50": 0.004,
+          "p95": 0.005,
+          "max": 0.029
+        },
+        "write_ms": {
+          "p50": 0.077,
+          "p95": 0.103,
+          "max": 0.416
+        },
+        "log_stats": {
+          "max_output_ns": 166000,
+          "max_serialize_ns": 44600,
+          "slowest_event_ns": 51899779200,
+          "written_before_stop": 11925
+        },
+        "max_scan_ns": 217700
+      },
+      "matched": 2973,
+      "pooled_p95_ms": 89.288,
+      "worst_p95_ms": 95.49,
+      "summary": {
+        "profile": "direct-scene-avd36-2160p60-hevc-main-40M-refresh-rtp16k-phase85-bridge3-audiotrack-interactive-interactive-v1",
+        "windows": 5,
+        "mean_compositor_fps": 59.46,
+        "min_compositor_fps": 58.0,
+        "half_rate_seconds": 0,
+        "passed_windows": 4,
+        "passed_with_budget": 4,
+        "budget_breakdown": {
+          "matched": 2973,
+          "within": 2807,
+          "decoded_late": 26,
+          "audio_too_late": 0,
+          "no_suitable_slot": 73,
+          "earlier_slot_possible": 67
+        },
+        "startup_underruns": 0,
+        "device_underruns": 0,
+        "resets": 0,
+        "network_drops": 0,
+        "deadline_skips": 0,
+        "late_drops": 0,
+        "recovery_drops": 0,
+        "missing_client_traces": 26,
+        "clocked_outputs": 2999,
+        "outputs_past_target": 11,
+        "late_suppressed": 0,
+        "input_wait_p95_ms": 0.453,
+        "input_copy_p95_ms": 0.068,
+        "decode_p95_ms": 10.029,
+        "render_to_compositor_p95_ms": 76.904,
+        "compositor_audio_error_p95_ms": 17.817,
+        "encoded_to_assembled_p95_ms": 6.306,
+        "assembled_to_submit_p95_ms": 0.506,
+        "render_to_audio_target_p50_ms": 90.15,
+        "render_to_decoded_p50_ms": 22.52,
+        "decode_to_target_p50_ms": 67.638,
+        "target_to_compositor_p50_ms": -16.755,
+        "requested_hold_p50_ms": 62.206,
+        "audio_buffer_p50_ms": 98.583
+      },
+      "windows": [
+        {
+          "start_second": 5,
+          "fps": 58.0,
+          "p95_ms": 95.49,
+          "av_p95_ms": 20.509,
+          "issues": [
+            "compositor P95 95.49 ms exceeds 80 ms"
+          ]
+        },
+        {
+          "start_second": 15,
+          "fps": 59.8,
+          "p95_ms": 77.008,
+          "av_p95_ms": 17.65,
+          "issues": []
+        },
+        {
+          "start_second": 25,
+          "fps": 59.8,
+          "p95_ms": 76.904,
+          "av_p95_ms": 17.808,
+          "issues": []
+        },
+        {
+          "start_second": 35,
+          "fps": 59.9,
+          "p95_ms": 74.685,
+          "av_p95_ms": 17.817,
+          "issues": []
+        },
+        {
+          "start_second": 45,
+          "fps": 59.8,
+          "p95_ms": 74.584,
+          "av_p95_ms": 17.976,
+          "issues": []
+        }
+      ]
+    },
+    "send-1": {
+      "window": 1,
+      "session": {
+        "draw": {
+          "max_ms": 17.95,
+          "over_50_ms": 0
+        },
+        "present": {
+          "max_ms": 33.676,
+          "over_50_ms": 0
+        },
+        "surface": {
+          "max_ms": 33.676,
+          "over_50_ms": 0
+        },
+        "sender": {
+          "completed": 3540,
+          "errors": 0,
+          "max_loop_ns": 14153900,
+          "peak": 1,
+          "skipped": 0
+        },
+        "send_queue_ms": {
+          "p50": 0.015,
+          "p95": 0.019,
+          "max": 0.234
+        },
+        "write_ms": {
+          "p50": 0.079,
+          "p95": 0.1,
+          "max": 0.201
+        },
+        "log_stats": {
+          "max_output_ns": 13936100,
+          "max_serialize_ns": 57600,
+          "slowest_event_ns": 15233966200,
+          "written_before_stop": 11953
+        },
+        "max_scan_ns": 286400
+      },
+      "matched": 2999,
+      "pooled_p95_ms": 75.72,
+      "worst_p95_ms": 78.046,
+      "summary": {
+        "profile": "direct-scene-avd36-2160p60-hevc-main-40M-refresh-rtp16k-phase85-bridge3-audiotrack-interactive-interactive-v1",
+        "windows": 5,
+        "mean_compositor_fps": 59.98,
+        "min_compositor_fps": 59.9,
+        "half_rate_seconds": 0,
+        "passed_windows": 5,
+        "passed_with_budget": 5,
+        "budget_breakdown": {
+          "matched": 2999,
+          "within": 2976,
+          "decoded_late": 0,
+          "audio_too_late": 0,
+          "no_suitable_slot": 15,
+          "earlier_slot_possible": 8
+        },
+        "startup_underruns": 5,
+        "device_underruns": 0,
+        "resets": 0,
+        "network_drops": 0,
+        "deadline_skips": 0,
+        "late_drops": 0,
+        "recovery_drops": 0,
+        "missing_client_traces": 1,
+        "clocked_outputs": 3000,
+        "outputs_past_target": 0,
+        "late_suppressed": 0,
+        "input_wait_p95_ms": 0.344,
+        "input_copy_p95_ms": 0.06,
+        "decode_p95_ms": 8.725,
+        "render_to_compositor_p95_ms": 75.157,
+        "compositor_audio_error_p95_ms": 18.508,
+        "encoded_to_assembled_p95_ms": 4.461,
+        "assembled_to_submit_p95_ms": 0.408,
+        "render_to_audio_target_p50_ms": 91.022,
+        "render_to_decoded_p50_ms": 22.294,
+        "decode_to_target_p50_ms": 68.653,
+        "target_to_compositor_p50_ms": -17.646,
+        "requested_hold_p50_ms": 62.347,
+        "audio_buffer_p50_ms": 99.521
+      },
+      "windows": [
+        {
+          "start_second": 5,
+          "fps": 60.0,
+          "p95_ms": 75.147,
+          "av_p95_ms": 18.541,
+          "issues": []
+        },
+        {
+          "start_second": 15,
+          "fps": 60.0,
+          "p95_ms": 75.157,
+          "av_p95_ms": 18.495,
+          "issues": []
+        },
+        {
+          "start_second": 25,
+          "fps": 60.0,
+          "p95_ms": 74.923,
+          "av_p95_ms": 18.508,
+          "issues": []
+        },
+        {
+          "start_second": 35,
+          "fps": 60.0,
+          "p95_ms": 75.232,
+          "av_p95_ms": 18.617,
+          "issues": []
+        },
+        {
+          "start_second": 45,
+          "fps": 59.9,
+          "p95_ms": 78.046,
+          "av_p95_ms": 18.478,
+          "issues": []
+        }
+      ]
+    },
+    "send-2": {
+      "window": 2,
+      "session": {
+        "draw": {
+          "max_ms": 17.786,
+          "over_50_ms": 0
+        },
+        "present": {
+          "max_ms": 30.944,
+          "over_50_ms": 0
+        },
+        "surface": {
+          "max_ms": 30.944,
+          "over_50_ms": 0
+        },
+        "sender": {
+          "completed": 3541,
+          "errors": 0,
+          "max_loop_ns": 13189000,
+          "peak": 1,
+          "skipped": 0
+        },
+        "send_queue_ms": {
+          "p50": 0.015,
+          "p95": 0.019,
+          "max": 0.116
+        },
+        "write_ms": {
+          "p50": 0.077,
+          "p95": 0.096,
+          "max": 0.159
+        },
+        "log_stats": {
+          "max_output_ns": 173800,
+          "max_serialize_ns": 120800,
+          "slowest_event_ns": 15803967700,
+          "written_before_stop": 11952
+        },
+        "max_scan_ns": 159500
+      },
+      "matched": 3000,
+      "pooled_p95_ms": 74.948,
+      "worst_p95_ms": 75.604,
+      "summary": {
+        "profile": "direct-scene-avd36-2160p60-hevc-main-40M-refresh-rtp16k-phase85-bridge3-audiotrack-interactive-interactive-v1",
+        "windows": 5,
+        "mean_compositor_fps": 60.0,
+        "min_compositor_fps": 60.0,
+        "half_rate_seconds": 0,
+        "passed_windows": 5,
+        "passed_with_budget": 5,
+        "budget_breakdown": {
+          "matched": 3000,
+          "within": 2995,
+          "decoded_late": 0,
+          "audio_too_late": 0,
+          "no_suitable_slot": 3,
+          "earlier_slot_possible": 2
+        },
+        "startup_underruns": 2,
+        "device_underruns": 0,
+        "resets": 0,
+        "network_drops": 0,
+        "deadline_skips": 0,
+        "late_drops": 0,
+        "recovery_drops": 0,
+        "missing_client_traces": 0,
+        "clocked_outputs": 3000,
+        "outputs_past_target": 0,
+        "late_suppressed": 0,
+        "input_wait_p95_ms": 0.318,
+        "input_copy_p95_ms": 0.056,
+        "decode_p95_ms": 8.884,
+        "render_to_compositor_p95_ms": 74.896,
+        "compositor_audio_error_p95_ms": 18.351,
+        "encoded_to_assembled_p95_ms": 4.237,
+        "assembled_to_submit_p95_ms": 0.362,
+        "render_to_audio_target_p50_ms": 90.863,
+        "render_to_decoded_p50_ms": 22.007,
+        "decode_to_target_p50_ms": 68.893,
+        "target_to_compositor_p50_ms": -17.556,
+        "requested_hold_p50_ms": 62.712,
+        "audio_buffer_p50_ms": 99.583
+      },
+      "windows": [
+        {
+          "start_second": 5,
+          "fps": 60.0,
+          "p95_ms": 75.027,
+          "av_p95_ms": 18.313,
+          "issues": []
+        },
+        {
+          "start_second": 15,
+          "fps": 60.0,
+          "p95_ms": 74.896,
+          "av_p95_ms": 18.475,
+          "issues": []
+        },
+        {
+          "start_second": 25,
+          "fps": 60.0,
+          "p95_ms": 75.604,
+          "av_p95_ms": 18.378,
+          "issues": []
+        },
+        {
+          "start_second": 35,
+          "fps": 60.0,
+          "p95_ms": 74.5,
+          "av_p95_ms": 18.351,
+          "issues": []
+        },
+        {
+          "start_second": 45,
+          "fps": 60.0,
+          "p95_ms": 74.615,
+          "av_p95_ms": 18.35,
+          "issues": []
+        }
+      ]
+    },
+    "send-3": {
+      "window": 3,
+      "session": {
+        "draw": {
+          "max_ms": 19.674,
+          "over_50_ms": 0
+        },
+        "present": {
+          "max_ms": 24.209,
+          "over_50_ms": 0
+        },
+        "surface": {
+          "max_ms": 24.209,
+          "over_50_ms": 0
+        },
+        "sender": {
+          "completed": 3540,
+          "errors": 0,
+          "max_loop_ns": 19673700,
+          "peak": 2,
+          "skipped": 0
+        },
+        "send_queue_ms": {
+          "p50": 0.015,
+          "p95": 0.019,
+          "max": 0.122
+        },
+        "write_ms": {
+          "p50": 0.079,
+          "p95": 0.098,
+          "max": 0.568
+        },
+        "log_stats": {
+          "max_output_ns": 476300,
+          "max_serialize_ns": 132200,
+          "slowest_event_ns": 25282294100,
+          "written_before_stop": 11950
+        },
+        "max_scan_ns": 318200
+      },
+      "matched": 3000,
+      "pooled_p95_ms": 74.949,
+      "worst_p95_ms": 75.129,
+      "summary": {
+        "profile": "direct-scene-avd36-2160p60-hevc-main-40M-refresh-rtp16k-phase85-bridge3-audiotrack-interactive-interactive-v1",
+        "windows": 5,
+        "mean_compositor_fps": 60.0,
+        "min_compositor_fps": 60.0,
+        "half_rate_seconds": 0,
+        "passed_windows": 5,
+        "passed_with_budget": 5,
+        "budget_breakdown": {
+          "matched": 3000,
+          "within": 2993,
+          "decoded_late": 0,
+          "audio_too_late": 0,
+          "no_suitable_slot": 7,
+          "earlier_slot_possible": 0
+        },
+        "startup_underruns": 5,
+        "device_underruns": 0,
+        "resets": 0,
+        "network_drops": 0,
+        "deadline_skips": 0,
+        "late_drops": 0,
+        "recovery_drops": 0,
+        "missing_client_traces": 0,
+        "clocked_outputs": 3000,
+        "outputs_past_target": 0,
+        "late_suppressed": 0,
+        "input_wait_p95_ms": 0.331,
+        "input_copy_p95_ms": 0.06,
+        "decode_p95_ms": 8.57,
+        "render_to_compositor_p95_ms": 75.01,
+        "compositor_audio_error_p95_ms": 18.498,
+        "encoded_to_assembled_p95_ms": 4.313,
+        "assembled_to_submit_p95_ms": 0.379,
+        "render_to_audio_target_p50_ms": 91.017,
+        "render_to_decoded_p50_ms": 21.924,
+        "decode_to_target_p50_ms": 69.076,
+        "target_to_compositor_p50_ms": -17.738,
+        "requested_hold_p50_ms": 62.761,
+        "audio_buffer_p50_ms": 99.667
+      },
+      "windows": [
+        {
+          "start_second": 5,
+          "fps": 60.0,
+          "p95_ms": 75.01,
+          "av_p95_ms": 18.609,
+          "issues": []
+        },
+        {
+          "start_second": 15,
+          "fps": 60.0,
+          "p95_ms": 74.891,
+          "av_p95_ms": 18.489,
+          "issues": []
+        },
+        {
+          "start_second": 25,
+          "fps": 60.0,
+          "p95_ms": 75.129,
+          "av_p95_ms": 18.643,
+          "issues": []
+        },
+        {
+          "start_second": 35,
+          "fps": 60.0,
+          "p95_ms": 74.766,
+          "av_p95_ms": 18.489,
+          "issues": []
+        },
+        {
+          "start_second": 45,
+          "fps": 60.0,
+          "p95_ms": 75.043,
+          "av_p95_ms": 18.498,
+          "issues": []
+        }
+      ]
+    }
+  },
+  "sync": {
+    "async_nvenc": false,
+    "results": [
+      {
+        "window": 0,
+        "loop_gap_ms": 97.51,
+        "skipped": 0,
+        "peak": 1,
+        "missing_source_slots": 12,
+        "max_queue_ms": 0.02,
+        "max_write_ms": 85.84,
+        "draw_gap_ms": 97.51,
+        "resume_ms": [
+          12.65,
+          12.45,
+          12.76
+        ]
+      },
+      {
+        "window": 1,
+        "loop_gap_ms": 18.09,
+        "skipped": 15,
+        "peak": 1,
+        "missing_source_slots": 15,
+        "max_queue_ms": 0.03,
+        "max_write_ms": 85.81,
+        "draw_gap_ms": 100.0,
+        "resume_ms": [
+          15.32,
+          15.57,
+          15.3
+        ]
+      },
+      {
+        "window": 2,
+        "loop_gap_ms": 16.07,
+        "skipped": 12,
+        "peak": 2,
+        "missing_source_slots": 12,
+        "max_queue_ms": 67.23,
+        "max_write_ms": 87.96,
+        "draw_gap_ms": 81.24,
+        "resume_ms": [
+          15.73,
+          14.79,
+          13.04
+        ]
+      },
+      {
+        "window": 3,
+        "loop_gap_ms": 19.51,
+        "skipped": 9,
+        "peak": 3,
+        "missing_source_slots": 9,
+        "max_queue_ms": 79.33,
+        "max_write_ms": 101.06,
+        "draw_gap_ms": 79.4,
+        "resume_ms": [
+          15.28,
+          12.39,
+          15.28
+        ]
+      },
+      {
+        "window": 3,
+        "loop_gap_ms": 16.37,
+        "skipped": 9,
+        "peak": 3,
+        "missing_source_slots": 9,
+        "max_queue_ms": 66.94,
+        "max_write_ms": 85.68,
+        "draw_gap_ms": 77.58,
+        "resume_ms": [
+          28.2,
+          15.56,
+          15.54
+        ]
+      },
+      {
+        "window": 2,
+        "loop_gap_ms": 20.96,
+        "skipped": 12,
+        "peak": 2,
+        "missing_source_slots": 12,
+        "max_queue_ms": 65.24,
+        "max_write_ms": 85.9,
+        "draw_gap_ms": 77.44,
+        "resume_ms": [
+          12.97,
+          14.79,
+          23.75
+        ]
+      },
+      {
+        "window": 1,
+        "loop_gap_ms": 18.7,
+        "skipped": 15,
+        "peak": 1,
+        "missing_source_slots": 15,
+        "max_queue_ms": 0.03,
+        "max_write_ms": 85.68,
+        "draw_gap_ms": 100.09,
+        "resume_ms": [
+          16.08,
+          15.16,
+          15.26
+        ]
+      },
+      {
+        "window": 0,
+        "loop_gap_ms": 97.34,
+        "skipped": 0,
+        "peak": 1,
+        "missing_source_slots": 12,
+        "max_queue_ms": 0.02,
+        "max_write_ms": 85.56,
+        "draw_gap_ms": 97.34,
+        "resume_ms": [
+          12.72,
+          12.39,
+          12.74
+        ]
+      }
+    ]
+  },
+  "async": {
+    "async_nvenc": true,
+    "results": [
+      {
+        "window": 0,
+        "loop_gap_ms": 98.23,
+        "skipped": 0,
+        "peak": 2,
+        "missing_source_slots": 12,
+        "max_queue_ms": 0.05,
+        "max_write_ms": 86.21,
+        "draw_gap_ms": 98.23,
+        "resume_ms": [
+          13.54,
+          12.82,
+          13.12
+        ]
+      },
+      {
+        "window": 1,
+        "loop_gap_ms": 16.08,
+        "skipped": 15,
+        "peak": 1,
+        "missing_source_slots": 15,
+        "max_queue_ms": 0.03,
+        "max_write_ms": 85.89,
+        "draw_gap_ms": 100.21,
+        "resume_ms": [
+          15.59,
+          14.95,
+          15.43
+        ]
+      },
+      {
+        "window": 2,
+        "loop_gap_ms": 19.57,
+        "skipped": 12,
+        "peak": 2,
+        "missing_source_slots": 12,
+        "max_queue_ms": 61.52,
+        "max_write_ms": 85.83,
+        "draw_gap_ms": 76.24,
+        "resume_ms": [
+          15.81,
+          14.83,
+          31.77
+        ]
+      },
+      {
+        "window": 3,
+        "loop_gap_ms": 15.57,
+        "skipped": 9,
+        "peak": 3,
+        "missing_source_slots": 9,
+        "max_queue_ms": 64.08,
+        "max_write_ms": 85.98,
+        "draw_gap_ms": 66.42,
+        "resume_ms": [
+          15.61,
+          15.22,
+          15.48
+        ]
+      }
+    ]
+  },
+  "default_tcp": {
+    "folder": "20261215-113907-980",
+    "window": 2,
+    "sessions": {
+      "coordinated-1": {
+        "draw": {
+          "max_ms": 17.476,
+          "over_50_ms": 0
+        },
+        "present": {
+          "max_ms": 38.378,
+          "over_50_ms": 0
+        },
+        "surface": {
+          "max_ms": 38.378,
+          "over_50_ms": 0
+        },
+        "sender": {
+          "completed": 3540,
+          "errors": 0,
+          "max_loop_ns": 15907400,
+          "peak": 1,
+          "skipped": 0
+        },
+        "send_queue_ms": {
+          "p50": 0.016,
+          "p95": 0.023,
+          "max": 0.471
+        },
+        "write_ms": {
+          "p50": 0.083,
+          "p95": 0.109,
+          "max": 0.377
+        },
+        "log_stats": {
+          "max_output_ns": 6219000,
+          "max_serialize_ns": 146800,
+          "slowest_event_ns": 21179797500,
+          "written_before_stop": 11946
+        },
+        "max_scan_ns": 318900
+      },
+      "coordinated-2": {
+        "draw": {
+          "max_ms": 17.261,
+          "over_50_ms": 0
+        },
+        "present": {
+          "max_ms": 33.588,
+          "over_50_ms": 0
+        },
+        "surface": {
+          "max_ms": 33.588,
+          "over_50_ms": 0
+        },
+        "sender": {
+          "completed": 3540,
+          "errors": 0,
+          "max_loop_ns": 13341500,
+          "peak": 1,
+          "skipped": 0
+        },
+        "send_queue_ms": {
+          "p50": 0.016,
+          "p95": 0.02,
+          "max": 0.141
+        },
+        "write_ms": {
+          "p50": 0.082,
+          "p95": 0.102,
+          "max": 0.528
+        },
+        "log_stats": {
+          "max_output_ns": 296000,
+          "max_serialize_ns": 151800,
+          "slowest_event_ns": 11780671300,
+          "written_before_stop": 11951
+        },
+        "max_scan_ns": 309100
+      }
+    },
+    "matched": 5995,
+    "pooled_p95_ms": 76.888,
+    "summary": {
+      "profile": "direct-scene-avd36-2160p60-hevc-main-40M-refresh-rtp16k-phase85-bridge3-audiotrack-interactive-interactive-v1",
+      "windows": 10,
+      "mean_compositor_fps": 59.95,
+      "min_compositor_fps": 59.8,
+      "half_rate_seconds": 0,
+      "passed_windows": 9,
+      "passed_with_budget": 9,
+      "budget_breakdown": {
+        "matched": 5995,
+        "within": 5941,
+        "decoded_late": 0,
+        "audio_too_late": 0,
+        "no_suitable_slot": 12,
+        "earlier_slot_possible": 42
+      },
+      "startup_underruns": 2,
+      "device_underruns": 0,
+      "resets": 0,
+      "network_drops": 0,
+      "deadline_skips": 0,
+      "late_drops": 0,
+      "recovery_drops": 0,
+      "missing_client_traces": 5,
+      "clocked_outputs": 6000,
+      "outputs_past_target": 0,
+      "late_suppressed": 0,
+      "input_wait_p95_ms": 0.394,
+      "input_copy_p95_ms": 0.062,
+      "decode_p95_ms": 8.739,
+      "render_to_compositor_p95_ms": 74.924,
+      "compositor_audio_error_p95_ms": 18.331,
+      "encoded_to_assembled_p95_ms": 4.312,
+      "assembled_to_submit_p95_ms": 0.442,
+      "render_to_audio_target_p50_ms": 89.998,
+      "render_to_decoded_p50_ms": 22.181,
+      "decode_to_target_p50_ms": 68.022,
+      "target_to_compositor_p50_ms": -16.89,
+      "requested_hold_p50_ms": 62.519,
+      "audio_buffer_p50_ms": 98.573
+    },
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start_second": 5,
+        "fps": 59.8,
+        "p95_ms": 80.582,
+        "av_p95_ms": 18.045,
+        "issues": [
+          "compositor P95 80.582 ms exceeds 80 ms"
+        ]
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 15,
+        "fps": 60.0,
+        "p95_ms": 77.818,
+        "av_p95_ms": 16.19,
+        "issues": []
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 25,
+        "fps": 60.0,
+        "p95_ms": 74.776,
+        "av_p95_ms": 16.637,
+        "issues": []
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 35,
+        "fps": 60.0,
+        "p95_ms": 74.245,
+        "av_p95_ms": 16.654,
+        "issues": []
+      },
+      {
+        "session": "coordinated-1",
+        "start_second": 45,
+        "fps": 59.9,
+        "p95_ms": 74.29,
+        "av_p95_ms": 16.782,
+        "issues": []
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 5,
+        "fps": 60.0,
+        "p95_ms": 75.484,
+        "av_p95_ms": 18.631,
+        "issues": []
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 15,
+        "fps": 59.9,
+        "p95_ms": 75.37,
+        "av_p95_ms": 18.755,
+        "issues": []
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 25,
+        "fps": 60.0,
+        "p95_ms": 74.853,
+        "av_p95_ms": 18.617,
+        "issues": []
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 35,
+        "fps": 59.9,
+        "p95_ms": 74.995,
+        "av_p95_ms": 18.698,
+        "issues": []
+      },
+      {
+        "session": "coordinated-2",
+        "start_second": 45,
+        "fps": 60.0,
+        "p95_ms": 74.748,
+        "av_p95_ms": 18.739,
+        "issues": []
+      }
+    ]
+  }
+}

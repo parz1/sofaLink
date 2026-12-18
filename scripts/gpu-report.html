@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SofaLink · GPU 压力测试</title>
+<style>
+body{background:#f5f7fa;color:#14283c;font:15px/1.6 system-ui,sans-serif;margin:auto;padding:4vw;max-width:1000px}
+h1{margin:.25em 0;font-size:clamp(22px,4vw,34px)}h2{font-size:18px;margin-top:2em}
+small,strong{font-weight:700;letter-spacing:.06em}small{color:#417068}p{color:#516275}
+section{background:white;padding:clamp(12px,3vw,32px);border-radius:14px;border:1px solid #dce4eb}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+select{font:inherit;background:white;color:inherit;border:1px solid #c9d4df;padding:6px;border-radius:6px}
+i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px}
+.sync{background:#107c72}.async{background:#5165ca}
+#chart{margin-top:25px;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;margin:15px 0}
+.track{margin-right:68px;background:#f3f5f8}.bar{height:18px;position:relative;margin:4px 0;border-radius:0 3px 3px 0}
+.bar span{position:absolute;left:calc(100% + 8px);font:13px/18px system-ui}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{padding:9px 7px;text-align:right;border-bottom:1px solid #dce4eb}th{font-size:13px;color:#516275}
+td:first-child,th:first-child{text-align:left}#note{font-size:13px;margin-top:22px}
+</style>
+<small>SOFALINK　/　DIRECT</small>
+<h1>GPU 负载与 NVENC 编码表现</h1>
+<p id="context"></p>
+<section>
+<header>
+<label>对比指标　<select id="metric">
+<option value="encoder_p95_ms">编码 P95 · ms</option>
+<option value="encoder_p50_ms">编码 P50 · ms</option>
+<option value="encoder_p99_ms">编码 P99 · ms</option>
+<option value="frame_gap_p95_ms">接收帧间隔 P95 · ms</option>
+<option value="gpu_pct">GPU 实测占用 · %</option>
+<option value="graphics_mhz">图形频率 · MHz</option>
+<option value="working_set_mib">媒体进程内存 · MiB</option>
+</select></label>
+<div><i class="sync"></i>同步　<i class="async"></i>异步</div>
+</header>
+<div id="chart"></div>
+<p id="note">纵轴为后台渲染占空比。0% 时仍在实时渲染前景。每次切换指标，横轴从零缩放到该指标的最大值。</p>
+</section>
+<h2>各档实测结果</h2>
+<div class="scroll"><table>
+<thead><tr><th>后台占空比</th><th>模式</th><th>GPU 占用</th><th>编码 P95</th><th>接收 fps</th><th>跳过帧位</th><th>两帧在途</th><th>峰值温度</th></tr></thead>
+<tbody id="details"></tbody></table></div>
+<p>各轮单独计算分位数，再取中位数。计数列为各轮合计。跳过帧位通过相邻 RTP 时间戳推算。编码耗时包含排队等待，未测桌面捕获、电视解码及显示。</p>
+<script>
+const rows = __GPU_RESULTS__;
+const get = id => document.getElementById(id);
+get("context").textContent = "D3D11 离屏街景　·　1080p60　·　H.264 P4 单遍　·　每种配置 " + rows[0].runs + " 轮";
+const mode = r => r.backend === "direct" ? "sync" : "async";
+get("details").innerHTML = rows.map(r =>
+    '<tr><td>'+r.duty+'%</td><td><i class="'+mode(r)+'"></i>'+(mode(r)==="sync"?"同步":"异步")+
+    '</td><td>'+r.gpu_pct.toFixed(1)+'%</td><td>'+r.encoder_p95_ms.toFixed(2)+' ms</td><td>'+
+    r.fps.toFixed(2)+'</td><td>'+r.skipped_slots+'</td><td>'+r.overlap_frames+'</td><td>'+r.peak_temp_c+' °C</td></tr>'
+).join("");
+function draw() {
+    const key = get("metric").value;
+    const max = Math.max(1,...rows.map(r=>r[key]));
+    const bar = r => '<div class="track"><div class="bar '+mode(r)+'" style="width:'+100*r[key]/max+
+        '%"><span>'+r[key].toFixed(2)+'</span></div></div>';
+    get("chart").innerHTML = [...new Set(rows.map(r=>r.duty))].map(d =>
+        '<div class="pair"><strong>'+d+'%</strong><div>'+rows.filter(r=>r.duty===d).map(bar).join("")+'</div></div>'
+    ).join("");
+}
+get("metric").onchange = draw;
+draw();
+</script>
+</html>

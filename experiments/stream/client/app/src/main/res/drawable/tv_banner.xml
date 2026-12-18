@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp" android:height="90dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#11161E" android:pathData="M0,0H320V180H0Z" />
+    <group android:translateX="25" android:translateY="54" android:scaleX="1.5" android:scaleY="1.5">
+        <path android:fillColor="#8AE2D2" android:pathData="M8,21V16Q8,10 14,10H34Q40,10 40,16V21Q33,21 33,28H15Q15,21 8,21Z M5,27Q5,23 9,23Q13,23 13,27V30H35V27Q35,23 39,23Q43,23 43,27V33Q43,36 40,36V39H36V36H12V39H8V36Q5,36 5,33Z" />
+        <path android:fillColor="#11161E" android:pathData="M21,14L30,19.5L21,25Z" />
+    </group>
+    <!-- Single-stroke sofaLink wordmark -->
+    <group android:translateX="108" android:translateY="72">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M17,14C11,9 1,11 1,17C1,24 18,21 18,29C18,36 7,37 1,33
+                M36,12A10,11.5 0,1 0,36,35A10,11.5 0,1 0,36,12
+                M57,35V10Q57,0 67,2M52,13H65
+                M90,13V35M90,23.5A10,11.5 0,1 0,70,23.5A10,11.5 0,1 0,90,23.5" />
+        <path android:strokeColor="#8AE2D2" android:strokeWidth="5" android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M101,2V35H119M127,13V35M127,3V3.5
+                M138,13V35M138,22C138,9 156,8 156,21V35M167,2V35M183,12L167,26M174,20L185,35" />
+    </group>
+</vector>

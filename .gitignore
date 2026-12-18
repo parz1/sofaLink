@@ -1,4 +1,5 @@
 bin/
+!apps/desktop/src/bin/
 obj/
 .vs/
 .idea/
@@ -18,3 +19,13 @@ target/
 *.keystore
 *.p12
 *.pfx
+*.pem
+*.key
+*.apk
+*.aab
+*.log
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+experiments/stream/client/**/build/

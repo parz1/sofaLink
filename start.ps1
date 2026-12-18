@@ -1,4 +1,4 @@
-param([ValidateSet('healthy','startup-fail','startup-timeout','audio-stall','video-stall','disconnect','stop-fail')][string]$Scenario='healthy', [switch]$Emulator, [switch]$FireTv, [string]$Device, [string]$StreamRequest, [switch]$Simulate, [switch]$TestSource, [switch]$SteamBigPicture, [switch]$Diagnostics, [switch]$VirtualAudio, [switch]$KeepHostAudio)
+param([ValidateSet('healthy','startup-fail','startup-timeout','audio-stall','video-stall','disconnect','stop-fail')][string]$Scenario='healthy', [switch]$Emulator, [switch]$FireTv, [string]$Device, [string]$StreamRequest, [switch]$Simulate, [switch]$TestSource, [switch]$SteamBigPicture, [switch]$Diagnostics, [switch]$VirtualAudio, [switch]$KeepHostAudio, [ValidateSet('Direct','Rust','Python')][string]$MediaBackend)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 $previousInputWindow=$env:LIVINGROOM_INPUT_WINDOW
@@ -49,7 +49,11 @@ try {
         $tuiArgs=@('--scenario',$Scenario)
     }
     if ($StreamRequest) {$tuiArgs+=@('--stream-request',(Resolve-Path -LiteralPath $StreamRequest).Path)}
-    & cargo run --locked -p sofalink-tui -- @tuiArgs
-    if ($LASTEXITCODE -ne 0) { throw '会话退出时报告了异常，请查看终端说明和会话日志。' }
+    $launchTui = {
+        & cargo run --locked -p sofalink-tui -- @tuiArgs
+        if ($LASTEXITCODE -ne 0) { throw '会话退出时报告了异常，请查看终端说明和会话日志。' }
+    }
+    if ($tuiArgs[0] -eq '--scenario') { & $launchTui }
+    else { & "$PSScriptRoot/scripts/with-media.ps1" -Backend $MediaBackend -Run $launchTui }
 }
 finally { $env:LIVINGROOM_INPUT_WINDOW=$previousInputWindow; $env:LIVINGROOM_VIRTUAL_AUDIO=$previousVirtualAudio; $env:LIVINGROOM_HOST_MUTE=$previousHostMute; Pop-Location }

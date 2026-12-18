@@ -8,7 +8,7 @@ from collections import deque
 
 
 class PcmServer:
-    def __init__(self, device, port=5006, diagnostics=False):
+    def __init__(self, device, port=5006, diagnostics=False, listen="0.0.0.0"):
         self.device = str(device)
         self.queue = queue.Queue(maxsize=4)
         self.stopping = threading.Event()
@@ -21,7 +21,7 @@ class PcmServer:
         self.send_ms = deque(maxlen=512)
         self.listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.listener.bind(("0.0.0.0", port))
+        self.listener.bind((listen, port))
         self.listener.listen(1)
         self.listener.settimeout(.25)
         self.client = None

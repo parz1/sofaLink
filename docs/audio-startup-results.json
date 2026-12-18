@@ -1,0 +1,883 @@
+{
+  "before": {
+    "folder": "20261215-150157-000",
+    "revision": 6,
+    "sessions": {
+      "coordinated-1": {
+        "startup": {
+          "audioPlayedFrames": 148001,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 251833700,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 44
+        },
+        "first_playback_sample_ms": 2253.64,
+        "final_sample_ms": 18868.81,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 44
+      },
+      "coordinated-2": {
+        "startup": {
+          "audioPlayedFrames": 208198,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 70652400,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 2
+        },
+        "first_playback_sample_ms": 789.44,
+        "final_sample_ms": 18911.14,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 2
+      },
+      "coordinated-3": {
+        "startup": {
+          "audioPlayedFrames": 205249,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 87119300,
+          "audioFirstXrunAfterNs": 649168500,
+          "audioFirstXrunGapNs": 7117400,
+          "audioFirstXrunSinceDropNs": 473376900,
+          "audioFirstXrunReserveMs": 89.0625,
+          "audioFirstXrunRatePpm": 0,
+          "audioUnderruns": 2,
+          "audioResets": 0,
+          "audioNetworkDrops": 4
+        },
+        "first_playback_sample_ms": 756.57,
+        "final_sample_ms": 18843.19,
+        "final_underruns": 2,
+        "final_resets": 0,
+        "final_discards": 4
+      }
+    },
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start": 5,
+        "issues": [],
+        "fps": 59.4,
+        "matched": 594,
+        "audio_buffer_p50_ms": 98.198,
+        "av_p95_ms": 17.427,
+        "presentation_p95_ms": 78.136
+      },
+      {
+        "session": "coordinated-2",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 97.354,
+        "av_p95_ms": 16.207,
+        "presentation_p95_ms": 75.186
+      },
+      {
+        "session": "coordinated-3",
+        "start": 5,
+        "issues": [
+          "startup audioUnderruns=2"
+        ],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 99.646,
+        "av_p95_ms": 18.749,
+        "presentation_p95_ms": 74.648
+      }
+    ],
+    "passed": 2,
+    "startup_underruns": 2,
+    "device_underruns": 0,
+    "startup_discards": 50,
+    "measurement_discards": 0,
+    "measured_resets": 0,
+    "half_rate_seconds": 0,
+    "mean_fps": 59.8,
+    "minimum_fps": 59.4,
+    "matched_frames": 1794,
+    "pooled_p95_ms": 77.01,
+    "worst_window_p95_ms": 78.136,
+    "worst_av_p95_ms": 18.749,
+    "median_buffer_ms": 98.198
+  },
+  "warmup": {
+    "folder": "20261215-150423-836",
+    "revision": 7,
+    "sessions": {
+      "coordinated-1": {
+        "startup": {
+          "audioPlayedFrames": 168600,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 246456000,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 19
+        },
+        "first_playback_sample_ms": 1812.12,
+        "final_sample_ms": 18943.3,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 19
+      },
+      "coordinated-2": {
+        "startup": {
+          "audioPlayedFrames": 207764,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 77134000,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 1
+        },
+        "first_playback_sample_ms": 782.13,
+        "final_sample_ms": 18904.08,
+        "final_underruns": 1,
+        "final_resets": 0,
+        "final_discards": 2
+      },
+      "coordinated-3": {
+        "startup": {
+          "audioPlayedFrames": 206624,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 84225400,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 722.05,
+        "final_sample_ms": 18810.19,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      },
+      "coordinated-4": {
+        "startup": {
+          "audioPlayedFrames": 205393,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 80783800,
+          "audioFirstXrunAfterNs": 565099900,
+          "audioFirstXrunGapNs": 11836800,
+          "audioFirstXrunSinceDropNs": 395295500,
+          "audioFirstXrunReserveMs": 87.70833333333333,
+          "audioFirstXrunRatePpm": 0,
+          "audioUnderruns": 1,
+          "audioResets": 0,
+          "audioNetworkDrops": 2
+        },
+        "first_playback_sample_ms": 745.37,
+        "final_sample_ms": 18833.12,
+        "final_underruns": 1,
+        "final_resets": 0,
+        "final_discards": 2
+      },
+      "coordinated-5": {
+        "startup": {
+          "audioPlayedFrames": 206244,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 80891200,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 1
+        },
+        "first_playback_sample_ms": 718.86,
+        "final_sample_ms": 18804.31,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 1
+      }
+    },
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start": 5,
+        "issues": [],
+        "fps": 59.7,
+        "matched": 597,
+        "audio_buffer_p50_ms": 97.25,
+        "av_p95_ms": 18.35,
+        "presentation_p95_ms": 77.608
+      },
+      {
+        "session": "coordinated-2",
+        "start": 5,
+        "issues": [
+          "audioUnderruns=1"
+        ],
+        "fps": 59.2,
+        "matched": 592,
+        "audio_buffer_p50_ms": 98.667,
+        "av_p95_ms": 18.771,
+        "presentation_p95_ms": 75.75
+      },
+      {
+        "session": "coordinated-3",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 98.833,
+        "av_p95_ms": 17.751,
+        "presentation_p95_ms": 75.48
+      },
+      {
+        "session": "coordinated-4",
+        "start": 5,
+        "issues": [
+          "startup audioUnderruns=1"
+        ],
+        "fps": 59.8,
+        "matched": 598,
+        "audio_buffer_p50_ms": 99.792,
+        "av_p95_ms": 18.226,
+        "presentation_p95_ms": 77.284
+      },
+      {
+        "session": "coordinated-5",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 98.364,
+        "av_p95_ms": 17.079,
+        "presentation_p95_ms": 75.535
+      }
+    ],
+    "passed": 3,
+    "startup_underruns": 1,
+    "device_underruns": 1,
+    "startup_discards": 23,
+    "measurement_discards": 1,
+    "measured_resets": 0,
+    "half_rate_seconds": 0,
+    "mean_fps": 59.74,
+    "minimum_fps": 59.2,
+    "matched_frames": 2987,
+    "pooled_p95_ms": 76.805,
+    "worst_window_p95_ms": 77.608,
+    "worst_av_p95_ms": 18.771,
+    "median_buffer_ms": 98.667
+  },
+  "reserve": {
+    "folder": "20261215-150714-331",
+    "revision": 8,
+    "sessions": {
+      "coordinated-1": {
+        "startup": {
+          "audioPlayedFrames": 167628,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 119062400,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 1957.66,
+        "final_sample_ms": 18888.74,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      },
+      "coordinated-2": {
+        "startup": {
+          "audioPlayedFrames": 198680,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 75331300,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 826.74,
+        "final_sample_ms": 18967.15,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      },
+      "coordinated-3": {
+        "startup": {
+          "audioPlayedFrames": 206353,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 83176000,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 717.32,
+        "final_sample_ms": 18763.98,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      },
+      "coordinated-4": {
+        "startup": {
+          "audioPlayedFrames": 207921,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 94749700,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 726.19,
+        "final_sample_ms": 18839.51,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      },
+      "coordinated-5": {
+        "startup": {
+          "audioPlayedFrames": 207354,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 94531400,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 763.71,
+        "final_sample_ms": 18885.96,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      }
+    },
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start": 5,
+        "issues": [
+          "compositor P95 127.089 ms exceeds 80 ms"
+        ],
+        "fps": 59.5,
+        "matched": 595,
+        "audio_buffer_p50_ms": 134.667,
+        "av_p95_ms": 20.625,
+        "presentation_p95_ms": 127.089
+      },
+      {
+        "session": "coordinated-2",
+        "start": 5,
+        "issues": [],
+        "fps": 59.2,
+        "matched": 592,
+        "audio_buffer_p50_ms": 98.323,
+        "av_p95_ms": 20.336,
+        "presentation_p95_ms": 76.232
+      },
+      {
+        "session": "coordinated-3",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 97.375,
+        "av_p95_ms": 16.583,
+        "presentation_p95_ms": 75.256
+      },
+      {
+        "session": "coordinated-4",
+        "start": 5,
+        "issues": [],
+        "fps": 59.9,
+        "matched": 599,
+        "audio_buffer_p50_ms": 97.979,
+        "av_p95_ms": 17.108,
+        "presentation_p95_ms": 75.017
+      },
+      {
+        "session": "coordinated-5",
+        "start": 5,
+        "issues": [
+          "compositor P95 91.665 ms exceeds 80 ms"
+        ],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 111.875,
+        "av_p95_ms": 16.508,
+        "presentation_p95_ms": 91.665
+      }
+    ],
+    "passed": 3,
+    "startup_underruns": 0,
+    "device_underruns": 0,
+    "startup_discards": 0,
+    "measurement_discards": 0,
+    "measured_resets": 0,
+    "half_rate_seconds": 0,
+    "mean_fps": 59.72,
+    "minimum_fps": 59.2,
+    "matched_frames": 2986,
+    "pooled_p95_ms": 109.637,
+    "worst_window_p95_ms": 127.089,
+    "worst_av_p95_ms": 20.625,
+    "median_buffer_ms": 98.323
+  },
+  "surplus120": {
+    "folder": "20261215-151116-473",
+    "revision": 9,
+    "sessions": {
+      "coordinated-1": {
+        "startup": {
+          "audioPlayedFrames": 169807,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 149584600,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 7
+        },
+        "first_playback_sample_ms": 1713.14,
+        "final_sample_ms": 18856.79,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 7
+      },
+      "coordinated-2": {
+        "startup": {
+          "audioPlayedFrames": 208956,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 80322900,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 805.63,
+        "final_sample_ms": 18956.66,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      },
+      "coordinated-3": {
+        "startup": {
+          "audioPlayedFrames": 204511,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 92969000,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 740.08,
+        "final_sample_ms": 18810.75,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      },
+      "coordinated-4": {
+        "startup": {
+          "audioPlayedFrames": 208017,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 84943400,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 1
+        },
+        "first_playback_sample_ms": 742.72,
+        "final_sample_ms": 18886.88,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 1
+      },
+      "coordinated-5": {
+        "startup": {
+          "audioPlayedFrames": 205634,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 95301600,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 1
+        },
+        "first_playback_sample_ms": 750.84,
+        "final_sample_ms": 18815.89,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 1
+      }
+    },
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start": 5,
+        "issues": [],
+        "fps": 59.7,
+        "matched": 597,
+        "audio_buffer_p50_ms": 98.0,
+        "av_p95_ms": 20.223,
+        "presentation_p95_ms": 77.484
+      },
+      {
+        "session": "coordinated-2",
+        "start": 5,
+        "issues": [
+          "compositor P95 90.098 ms exceeds 80 ms"
+        ],
+        "fps": 59.9,
+        "matched": 599,
+        "audio_buffer_p50_ms": 98.0,
+        "av_p95_ms": 19.314,
+        "presentation_p95_ms": 90.098
+      },
+      {
+        "session": "coordinated-3",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 97.042,
+        "av_p95_ms": 16.186,
+        "presentation_p95_ms": 75.421
+      },
+      {
+        "session": "coordinated-4",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 97.428,
+        "av_p95_ms": 17.897,
+        "presentation_p95_ms": 77.03
+      },
+      {
+        "session": "coordinated-5",
+        "start": 5,
+        "issues": [],
+        "fps": 59.8,
+        "matched": 598,
+        "audio_buffer_p50_ms": 97.167,
+        "av_p95_ms": 16.101,
+        "presentation_p95_ms": 75.27
+      }
+    ],
+    "passed": 4,
+    "startup_underruns": 0,
+    "device_underruns": 0,
+    "startup_discards": 9,
+    "measurement_discards": 0,
+    "measured_resets": 0,
+    "half_rate_seconds": 0,
+    "mean_fps": 59.88,
+    "minimum_fps": 59.7,
+    "matched_frames": 2994,
+    "pooled_p95_ms": 77.512,
+    "worst_window_p95_ms": 90.098,
+    "worst_av_p95_ms": 20.223,
+    "median_buffer_ms": 97.428
+  },
+  "short": {
+    "folder": "20261215-151400-354",
+    "revision": 10,
+    "sessions": {
+      "coordinated-1": {
+        "startup": {
+          "audioPlayedFrames": 178001,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 124649900,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 5
+        },
+        "first_playback_sample_ms": 1681.29,
+        "final_sample_ms": 18799.5,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 5
+      },
+      "coordinated-2": {
+        "startup": {
+          "audioPlayedFrames": 205398,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 73774400,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 1
+        },
+        "first_playback_sample_ms": 776.87,
+        "final_sample_ms": 18837.38,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 1
+      },
+      "coordinated-3": {
+        "startup": {
+          "audioPlayedFrames": 206153,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 87799100,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 1
+        },
+        "first_playback_sample_ms": 744.52,
+        "final_sample_ms": 18832.52,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 1
+      },
+      "coordinated-4": {
+        "startup": {
+          "audioPlayedFrames": 204551,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 82339300,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 2
+        },
+        "first_playback_sample_ms": 748.36,
+        "final_sample_ms": 18812.8,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 2
+      },
+      "coordinated-5": {
+        "startup": {
+          "audioPlayedFrames": 205875,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 92826000,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 0
+        },
+        "first_playback_sample_ms": 699.83,
+        "final_sample_ms": 18781.88,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 0
+      }
+    },
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start": 5,
+        "issues": [],
+        "fps": 59.7,
+        "matched": 597,
+        "audio_buffer_p50_ms": 98.042,
+        "av_p95_ms": 17.145,
+        "presentation_p95_ms": 77.526
+      },
+      {
+        "session": "coordinated-2",
+        "start": 5,
+        "issues": [],
+        "fps": 59.5,
+        "matched": 595,
+        "audio_buffer_p50_ms": 97.125,
+        "av_p95_ms": 16.318,
+        "presentation_p95_ms": 74.941
+      },
+      {
+        "session": "coordinated-3",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 97.938,
+        "av_p95_ms": 16.793,
+        "presentation_p95_ms": 74.937
+      },
+      {
+        "session": "coordinated-4",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 96.833,
+        "av_p95_ms": 15.848,
+        "presentation_p95_ms": 75.062
+      },
+      {
+        "session": "coordinated-5",
+        "start": 5,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 97.198,
+        "av_p95_ms": 16.095,
+        "presentation_p95_ms": 74.949
+      }
+    ],
+    "passed": 5,
+    "startup_underruns": 0,
+    "device_underruns": 0,
+    "startup_discards": 9,
+    "measurement_discards": 0,
+    "measured_resets": 0,
+    "half_rate_seconds": 0,
+    "mean_fps": 59.84,
+    "minimum_fps": 59.5,
+    "matched_frames": 2992,
+    "pooled_p95_ms": 76.418,
+    "worst_window_p95_ms": 77.526,
+    "worst_av_p95_ms": 17.145,
+    "median_buffer_ms": 97.198
+  },
+  "audio": {
+    "folder": "20261215-151622-562/audio",
+    "revision": 10,
+    "sessions": {
+      "coordinated-1": {
+        "startup": {
+          "audioPlayedFrames": 178985,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 120141600,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 21
+        },
+        "first_playback_sample_ms": 1461.95,
+        "final_sample_ms": 58958.91,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 21
+      }
+    },
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start": 5,
+        "issues": [],
+        "fps": 59.6,
+        "matched": 596,
+        "audio_buffer_p50_ms": 99.167,
+        "av_p95_ms": 22.501,
+        "presentation_p95_ms": 74.813
+      },
+      {
+        "session": "coordinated-1",
+        "start": 15,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 98.479,
+        "av_p95_ms": 20.296,
+        "presentation_p95_ms": 74.691
+      },
+      {
+        "session": "coordinated-1",
+        "start": 25,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 98.396,
+        "av_p95_ms": 19.402,
+        "presentation_p95_ms": 74.005
+      },
+      {
+        "session": "coordinated-1",
+        "start": 35,
+        "issues": [],
+        "fps": 59.6,
+        "matched": 596,
+        "audio_buffer_p50_ms": 98.375,
+        "av_p95_ms": 18.656,
+        "presentation_p95_ms": 74.284
+      },
+      {
+        "session": "coordinated-1",
+        "start": 45,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 98.354,
+        "av_p95_ms": 18.435,
+        "presentation_p95_ms": 74.291
+      }
+    ],
+    "passed": 5,
+    "startup_underruns": 0,
+    "device_underruns": 0,
+    "startup_discards": 21,
+    "measurement_discards": 0,
+    "measured_resets": 0,
+    "half_rate_seconds": 0,
+    "mean_fps": 59.84,
+    "minimum_fps": 59.6,
+    "matched_frames": 2992,
+    "pooled_p95_ms": 74.457,
+    "worst_window_p95_ms": 74.813,
+    "worst_av_p95_ms": 22.501,
+    "median_buffer_ms": 98.396
+  },
+  "fixed": {
+    "folder": "20261215-151622-562/fixed",
+    "revision": 10,
+    "sessions": {
+      "coordinated-1": {
+        "startup": {
+          "audioPlayedFrames": 205752,
+          "audioPrerollDrops": 0,
+          "audioMaxWriteGapNs": 95291600,
+          "audioUnderruns": 0,
+          "audioResets": 0,
+          "audioNetworkDrops": 1
+        },
+        "first_playback_sample_ms": 747.02,
+        "final_sample_ms": 58836.15,
+        "final_underruns": 0,
+        "final_resets": 0,
+        "final_discards": 1
+      }
+    },
+    "windows": [
+      {
+        "session": "coordinated-1",
+        "start": 5,
+        "issues": [],
+        "fps": 59.9,
+        "matched": 599,
+        "audio_buffer_p50_ms": 96.125,
+        "av_p95_ms": 15.457,
+        "presentation_p95_ms": 74.224
+      },
+      {
+        "session": "coordinated-1",
+        "start": 15,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 96.25,
+        "av_p95_ms": 15.498,
+        "presentation_p95_ms": 74.374
+      },
+      {
+        "session": "coordinated-1",
+        "start": 25,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 96.188,
+        "av_p95_ms": 15.353,
+        "presentation_p95_ms": 74.584
+      },
+      {
+        "session": "coordinated-1",
+        "start": 35,
+        "issues": [],
+        "fps": 59.8,
+        "matched": 598,
+        "audio_buffer_p50_ms": 96.344,
+        "av_p95_ms": 15.448,
+        "presentation_p95_ms": 74.16
+      },
+      {
+        "session": "coordinated-1",
+        "start": 45,
+        "issues": [],
+        "fps": 60.0,
+        "matched": 600,
+        "audio_buffer_p50_ms": 96.271,
+        "av_p95_ms": 15.412,
+        "presentation_p95_ms": 74.604
+      }
+    ],
+    "passed": 5,
+    "startup_underruns": 0,
+    "device_underruns": 0,
+    "startup_discards": 1,
+    "measurement_discards": 0,
+    "measured_resets": 0,
+    "half_rate_seconds": 0,
+    "mean_fps": 59.94,
+    "minimum_fps": 59.8,
+    "matched_frames": 2997,
+    "pooled_p95_ms": 74.382,
+    "worst_window_p95_ms": 74.604,
+    "worst_av_p95_ms": 15.498,
+    "median_buffer_ms": 96.25
+  }
+}

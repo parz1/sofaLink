@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$root=if ($env:SOFALINK_STATE_ROOT) { [IO.Path]::GetFullPath($env:SOFALINK_STATE_ROOT) } else { [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')) }
 $statePath=Join-Path $root 'local/audio-mute.json'
 New-Item -ItemType Directory -Force (Join-Path $root 'local') | Out-Null
 if(-not ('Livingroom.Audio.Endpoints' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'windows-audio.cs')}
@@ -59,7 +59,7 @@ try {
         Move-Item -LiteralPath ($statePath+'.tmp') -Destination $statePath -Force
         try {
             # Separate guardian survives forced termination of the Rust process.
-            $watcher=Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',('"'+$PSCommandPath+'"'),'-Action','Watch','-OwnerPid',$OwnerPid,'-Session',$Session) -PassThru -WindowStyle Hidden -RedirectStandardError (Join-Path $root "local/mute-watch-$Session.stderr") -RedirectStandardOutput (Join-Path $root "local/mute-watch-$Session.stdout")
+            $watcher=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList @('-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',('"'+$PSCommandPath+'"'),'-Action','Watch','-OwnerPid',$OwnerPid,'-Session',$Session) -PassThru -WindowStyle Hidden -RedirectStandardError (Join-Path $root "local/mute-watch-$Session.stderr") -RedirectStandardOutput (Join-Path $root "local/mute-watch-$Session.stdout")
             [Livingroom.Audio.Endpoints]::Mute($endpoint,$true)
         } catch {$failure=$_;Restore $state;throw $failure}
         [pscustomobject]@{muted=$true;endpoint=$endpoint;originalMute=$state.originalMute;guardianPid=$watcher.Id} | ConvertTo-Json -Compress
