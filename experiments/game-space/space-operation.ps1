@@ -1,9 +1,11 @@
-param([ValidateSet('inspect','create_display','start_media','stop_media','restore_game','remove_display','uninstall')][string]$Action='inspect',[Parameter(Mandatory)][string]$ResultFile,[string]$Device,[string]$Python,[string]$Shell,[int]$OwnerPid=0)
+param([ValidateSet('inspect','create_display','start_media','stop_media','restore_game','remove_display','uninstall')][string]$Action='inspect',[Parameter(Mandatory)][string]$ResultFile,[string]$Device,[string]$Python,[string]$Shell,[int]$OwnerPid=0,[ValidateRange(160,4096)][int]$Width=1920,[ValidateRange(160,4096)][int]$Height=1080,[ValidateRange(1000,100000)][int]$BitrateKbps=20000,[ValidatePattern('^[A-Za-z0-9_.-]+$')][string]$GameProcess='LostJudgment',[uint32]$GameAppId=0)
 $ErrorActionPreference='Stop'
+if(($Width % 2) -or ($Height % 2)){throw 'Video dimensions must be even'}
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $dir=Join-Path $root 'local/game-space'
 $leaseFile=Join-Path $dir 'display-driver-lease.json'
 $runtimeFile=Join-Path $dir 'focus-runtime.json'
+$mediaLease=Join-Path $dir 'focus-media.json'
 $runnerFile=Join-Path $dir 'managed-runner.json'
 $windowLease=Join-Path $dir 'game-window-lease.json'
 $errorMessage=$null
@@ -32,7 +34,7 @@ function Inspect {
         $display=if($lease.instance -and (Get-PnpDevice -InstanceId $lease.instance -PresentOnly -ErrorAction SilentlyContinue)){'running'}else{'unknown'}
     }
     $runtime=OwnedRunner
-    $media=if(RunningRunner $runtime){'running'}else{'stopped'}
+    $media=if(RunningRunner $runtime){'running'}elseif(Test-Path -LiteralPath $mediaLease){'unknown'}else{'stopped'}
     $window=if(Test-Path -LiteralPath $windowLease){'unknown'}else{'stopped'}
     if($media -eq 'running' -and $window -eq 'unknown'){$window='running'}
     $source=Join-Path $dir 'vdd-control/SignedDrivers/x86/VDD/MttVDD.inf'
@@ -56,28 +58,38 @@ try{
             if($Action -eq 'remove_display' -and !(Test-Path -LiteralPath $leaseFile)){break}
             $record=Join-Path $dir 'driver-operation.json'
             if(Test-Path -LiteralPath $record){Remove-Item -LiteralPath $record}
-            $process=Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"'+(Join-Path $PSScriptRoot 'display-driver.ps1')+'"'),'-Action',$operation) -PassThru -Wait -ErrorAction Stop
+            $process=Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"'+(Join-Path $PSScriptRoot 'display-driver.ps1')+'"'),'-Action',$operation,'-Width',"$Width",'-Height',"$Height") -PassThru -Wait -ErrorAction Stop
             if(!(Test-Path -LiteralPath $record)){throw 'Elevated operation did not return evidence'}
             $result=Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
             if(!$result.success -or $result.action -ne $operation){throw $result.error}
+            if($Action -eq 'create_display'){
+                & "$PSScriptRoot/display-mode.ps1" -Width $Width -Height $Height | Set-Content -LiteralPath (Join-Path $dir 'display-mode-result.json') -Encoding UTF8
+            }
         }
         'start_media' {
             if(RunningRunner (OwnedRunner)){throw 'An owned media session is already running'}
+            $cancelFile = [IO.Path]::ChangeExtension($ResultFile, 'cancel')
+            if (Test-Path -LiteralPath $cancelFile) { break }
             $stopFile=Join-Path $dir "stop-$([Guid]::NewGuid().ToString('N')).request"
             $ownerCreated=(Get-Process -Id $OwnerPid).StartTime.ToUniversalTime().ToString('o')
-            $runner=Start-Process -FilePath $Shell -WindowStyle Hidden -ArgumentList @('-NoProfile','-File',('"'+(Join-Path $PSScriptRoot 'run-focus.ps1')+'"'),'-Device',$Device,'-Python',('"'+$Python+'"'),'-Seconds','86400','-NoOverlay','-Managed','-StopFile',('"'+$stopFile+'"'),'-OwnerPid',"$OwnerPid",'-OwnerCreated',$ownerCreated) -RedirectStandardOutput (Join-Path $dir 'managed-media.stdout') -RedirectStandardError (Join-Path $dir 'managed-media.stderr') -PassThru
+            $runner=Start-Process -FilePath $Shell -WindowStyle Hidden -ArgumentList @('-NoProfile','-File',('"'+(Join-Path $PSScriptRoot 'run-focus.ps1')+'"'),'-Device',$Device,'-Python',('"'+$Python+'"'),'-Seconds','86400','-NoOverlay','-Managed','-StopFile',('"'+$stopFile+'"'),'-OwnerPid',"$OwnerPid",'-OwnerCreated',$ownerCreated,'-Width',"$Width",'-Height',"$Height",'-BitrateKbps',"$BitrateKbps",'-GameProcess',$GameProcess,'-GameAppId',"$GameAppId") -RedirectStandardOutput (Join-Path $dir 'managed-media.stdout') -RedirectStandardError (Join-Path $dir 'managed-media.stderr') -PassThru
             @{runner_pid=$runner.Id;runner_created=$runner.StartTime.ToUniversalTime().ToString('o');stop_file=$stopFile} | ConvertTo-Json | Set-Content -LiteralPath $runnerFile -Encoding UTF8
-            $deadline=[DateTime]::UtcNow.AddSeconds(75);$lastFrames=-1;$confirmed=$false
+            $deadline=[DateTime]::UtcNow.AddSeconds(75);$confirmed=$false
             do{
+                if (Test-Path -LiteralPath $cancelFile) {
+                    Set-Content -LiteralPath $stopFile -Value 'stop' -Encoding utf8
+                    break
+                }
                 $runner.Refresh();if($runner.HasExited){throw 'Media runner failed; see managed-media.stderr'}
                 $runtime=Runtime
-                if($runtime -and $runtime.runner_pid -eq $runner.Id -and (Test-Path -LiteralPath $runtime.host_log)){
-                    $samples=@(Get-Content -LiteralPath $runtime.host_log -Tail 240 | ForEach-Object {try{$_ | ConvertFrom-Json}catch{}} | Where-Object {$_.type -eq 'client'})
-                    if($samples.Count){$metrics=$samples[-1].metrics;if($metrics.videoHealthy -and $metrics.audioHealthy -and $metrics.audioVideoSyncEnabled -and $metrics.rendered -gt $lastFrames -and $lastFrames -ge 0){$confirmed=$true;break};$lastFrames=$metrics.rendered}
+                if($runtime -and $runtime.runner_pid -eq $runner.Id -and $runtime.stop_file -eq $stopFile -and (Test-Path -LiteralPath "$stopFile.health.json")){
+                    $health=Get-Content -LiteralPath "$stopFile.health.json" -Raw | ConvertFrom-Json
+                    $age=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()-$health.updated_ms
+                    if($health.state -eq 'running' -and $age -ge 0 -and $age -lt 5000){$confirmed=$true;break}
                 }
                 Start-Sleep -Milliseconds 250
             }while([DateTime]::UtcNow -lt $deadline)
-            if(!$confirmed){throw 'Real TV audio/video progress was not confirmed'}
+            if(!$confirmed -and !(Test-Path -LiteralPath $cancelFile)){throw 'Real TV audio/video progress was not confirmed'}
         }
         'stop_media' {
             $runtime=OwnedRunner
@@ -87,12 +99,30 @@ try{
                 Set-Content -LiteralPath $stopPath -Value 'stop' -Encoding UTF8
                 Wait-Process -Id $runtime.runner_pid -Timeout 15 -ErrorAction Stop
             }
+            if (Test-Path -LiteralPath $mediaLease) {
+                # After a crash observe identities only. Never stop a replacement app or reused PID.
+                $saved = Get-Content -LiteralPath $mediaLease -Raw | ConvertFrom-Json
+                foreach ($kind in 'supervisor','host') {
+                    $process = Get-Process -Id $saved."${kind}_pid" -ErrorAction SilentlyContinue
+                    if ($process -and $process.StartTime.ToUniversalTime().Ticks -eq ([DateTime]$saved."${kind}_created").ToUniversalTime().Ticks) {
+                        throw '上一媒体进程仍在退出，请稍后恢复'
+                    }
+                }
+                $serial = if ($Device.Contains(':')) { $Device } else { "${Device}:5555" }
+                if ($saved.serial -ne $serial) { throw '请使用原电视确认会话结束' }
+                $adb = Join-Path $root 'local/tools/platform-tools/adb.exe'
+                $client = & $adb -s $serial shell 'pidof dev.livingroom.streamlab || echo stopped'
+                if ($LASTEXITCODE -or ("$client" -ne 'stopped' -and (!$saved.client_pid -or "$client" -eq "$($saved.client_pid)"))) {
+                    throw '请确认原电视已联网并关闭旧播放器后再恢复'
+                }
+                Remove-Item -LiteralPath $mediaLease
+            }
         }
         'restore_game' {
             if(Test-Path -LiteralPath $windowLease){
                 $saved=Get-Content -LiteralPath $windowLease -Raw | ConvertFrom-Json
                 $game=Get-Process -Id $saved.pid -ErrorAction SilentlyContinue
-                if($game -and $game.StartTime.ToUniversalTime().Ticks -eq ([DateTime]$saved.process_start).ToUniversalTime().Ticks){& "$PSScriptRoot/game-window.ps1" -Action Restore | Out-Null}
+                if($game -and $game.StartTime.ToUniversalTime().Ticks -eq ([DateTime]$saved.process_start).ToUniversalTime().Ticks){& "$PSScriptRoot/game-window.ps1" -Action Restore -ProcessName $game.ProcessName | Out-Null}
                 else{Move-Item -LiteralPath $windowLease -Destination (Join-Path $dir "expired-window-$([Guid]::NewGuid().ToString('N')).json")}
             }
         }

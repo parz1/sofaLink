@@ -186,6 +186,7 @@ static BRUSH: AtomicIsize = AtomicIsize::new(0);
 thread_local! {static APP:RefCell<Option<App>>=const {RefCell::new(None)};}
 
 struct App {
+    verification: Option<Verification>,
     manager: Option<Manager>,
     session_status: H,
     session_button: H,
@@ -212,6 +213,80 @@ struct App {
     evidence: std::fs::File,
     shortcuts: bool,
 }
+struct Verification {
+    seconds: u64,
+    started: bool,
+    streaming_since: Option<Instant>,
+    played_seconds: Option<u64>,
+    stopping: bool,
+    failure: Option<String>,
+    result_path: std::path::PathBuf,
+}
+fn verify_space() {
+    let action = APP.with(|slot| {
+        let mut slot = slot.borrow_mut();
+        let app = slot.as_mut()?;
+        let verification = app.verification.as_mut()?;
+        let manager = app.manager.as_ref()?;
+        let state = manager.core.snapshot();
+        if state.phase == SpacePhase::Faulted {
+            verification
+                .failure
+                .get_or_insert(state.issue.clone().unwrap_or_else(|| state.message.clone()));
+        }
+        if app.start.elapsed().as_secs() > verification.seconds + 180 && !verification.stopping {
+            verification.failure.get_or_insert("实机验证超时".into());
+            verification.stopping = true;
+            return Some(SpaceCommand::Stop);
+        }
+        if state.pending.is_some() {
+            return None;
+        }
+        if (verification.stopping && state.resources.clear()) || verification.failure.is_some() {
+            let success = verification.failure.is_none()
+                && verification.streaming_since.is_some()
+                && state.phase == SpacePhase::Idle;
+            let result = serde_json::json!({
+                "success": success,
+                "error": verification.failure,
+                "streaming_seconds": verification.played_seconds,
+                "snapshot": state,
+            });
+            match std::fs::write(&verification.result_path, result.to_string()) {
+                Ok(()) => {
+                    app.verification = None;
+                    if state.resources.clear() {
+                        unsafe {
+                            PostMessageW(WINDOW.load(Ordering::Relaxed), 0x0010, 0, 0);
+                        }
+                    }
+                }
+                Err(error) => {
+                    verification.failure = Some(error.to_string());
+                }
+            }
+            return None;
+        }
+        if !verification.started && state.phase == SpacePhase::Idle {
+            verification.started = true;
+            return Some(SpaceCommand::Start);
+        }
+        if state.phase == SpacePhase::Streaming {
+            let since = verification
+                .streaming_since
+                .get_or_insert_with(Instant::now);
+            if since.elapsed().as_secs() >= verification.seconds {
+                verification.played_seconds = Some(since.elapsed().as_secs());
+                verification.stopping = true;
+                return Some(SpaceCommand::Stop);
+            }
+        }
+        None
+    });
+    if let Some(action) = action {
+        space_command(action);
+    }
+}
 struct Manager {
     core: GameSpaceCore,
     backend: SpaceBackend,
@@ -230,6 +305,8 @@ fn space_command(command: SpaceCommand) {
             }
             if let Ok(Some(effect)) = manager.core.command(command) {
                 manager.backend.execute(effect);
+            } else if command == SpaceCommand::Stop {
+                manager.backend.cancel_start();
             }
         }
     });
@@ -333,6 +410,7 @@ fn observe() {
         );
     });
     render();
+    verify_space();
 }
 fn command(command: FocusCommand) {
     observe();
@@ -640,6 +718,8 @@ unsafe extern "system" fn proc(window: H, message: u32, w: usize, l: isize) -> i
                     m.closing = true;
                     if let Some(effect) = m.core.shutdown() {
                         m.backend.execute(effect);
+                    } else {
+                        m.backend.cancel_start();
                     }
                     return !m.core.snapshot().resources.clear()
                         || m.core.snapshot().pending.is_some();
@@ -696,6 +776,17 @@ pub fn run() -> Result<(), String> {
         .transpose()
         .map_err(|e| e.to_string())?;
     let managed = args.iter().any(|a| a == "--manage-space");
+    let verification = args
+        .windows(2)
+        .find(|a| a[0] == "--verify-space-seconds")
+        .map(|a| a[1].parse::<u64>())
+        .transpose()
+        .map_err(|e| e.to_string())?;
+    if verification.is_some_and(|seconds| !(5..=600).contains(&seconds))
+        || (verification.is_some() && !managed)
+    {
+        return Err("--verify-space-seconds requires --manage-space and 5–600 seconds".into());
+    }
     let _lock = if managed { Some(manager_lock()?) } else { None };
     let game = value.and_then(game_window);
     if !managed && game.is_none() {
@@ -719,11 +810,42 @@ pub fn run() -> Result<(), String> {
                 .map(|a| a[1].clone())
                 .ok_or_else(|| format!("Missing {name}"))
         };
-        let backend = SpaceBackend::new(SpaceConfig {
+        let number = |name: &str, default: u32| -> Result<u32, String> {
+            args.windows(2)
+                .find(|a| a[0] == name)
+                .map(|a| a[1].parse::<u32>())
+                .transpose()
+                .map(|value| value.unwrap_or(default))
+                .map_err(|e| e.to_string())
+        };
+        let mut request = StreamRequest::default();
+        request.video.width = number("--width", request.video.width)?;
+        request.video.height = number("--height", request.video.height)?;
+        request.bitrate_kbit = number("--bitrate-kbps", request.bitrate_kbit)?;
+        request.validate().map_err(str::to_owned)?;
+        let game_process = args
+            .windows(2)
+            .find(|a| a[0] == "--game-process")
+            .map(|a| a[1].clone())
+            .unwrap_or_else(|| "LostJudgment".into());
+        if game_process.is_empty()
+            || game_process.len() > 128
+            || !game_process
+                .bytes()
+                .all(|c| c.is_ascii_alphanumeric() || b"_.-".contains(&c))
+        {
+            return Err("Invalid game process name".into());
+        }
+        let mut backend = SpaceBackend::new(SpaceConfig {
             root: root.clone(),
             shell: argument("--shell")?.into(),
             device: argument("--device")?,
-            python: argument("--python")?.into(),
+            python: argument("--python")
+                .unwrap_or_else(|_| "python.exe".into())
+                .into(),
+            request,
+            game_process,
+            game_app_id: number("--game-app-id", 0)?,
         });
         let mut state = GameSpaceCore::default();
         let effect = state.initialize();
@@ -740,6 +862,15 @@ pub fn run() -> Result<(), String> {
     };
     APP.with(|slot| {
         *slot.borrow_mut() = Some(App {
+            verification: verification.map(|seconds| Verification {
+                seconds,
+                started: false,
+                streaming_since: None,
+                played_seconds: None,
+                stopping: false,
+                failure: None,
+                result_path: evidence_dir.join(format!("verification-{}.json", std::process::id())),
+            }),
             manager,
             session_status: 0,
             session_button: 0,

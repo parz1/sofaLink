@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$root=if ($env:SOFALINK_STATE_ROOT) { [IO.Path]::GetFullPath($env:SOFALINK_STATE_ROOT) } else { [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..')) }
 $statePath=Join-Path $root 'local/audio-route.json'
 New-Item -ItemType Directory -Force (Join-Path $root 'local') | Out-Null
 if(-not ('Livingroom.Audio.Endpoints' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'windows-audio.cs') }

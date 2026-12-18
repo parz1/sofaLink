@@ -12,9 +12,14 @@ public class SofaGameWindow {
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window,IntPtr after,int x,int y,int width,int height,uint flags);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr window);
+    [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr window,uint flags);
+    [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr window,int attribute,out Rect rect,int size);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern bool GetMonitorInfo(IntPtr monitor,ref MonitorInfo info);
 }
 '@
+$previousDpi=[SofaGameWindow]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
+try {
 $game=@(Get-Process -Name $ProcessName -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowHandle -ne 0})
 if($game.Count -ne 1){throw 'Expected exactly one running game window'}
 $game=$game[0]
@@ -56,11 +61,19 @@ if($Action -eq 'Move'){
     for($attempt=0;$attempt -lt 20;$attempt++){
         Start-Sleep -Milliseconds 50
         if(![SofaGameWindow]::GetWindowRect($window,[ref]$rect)){throw 'Cannot verify restored window'}
-        $inside=$rect.left -ge $primary.x -and $rect.top -ge $primary.y -and $rect.right -le ($primary.x+$primary.width) -and $rect.bottom -le ($primary.y+$primary.height)
+        # DWM visible bounds exclude invisible resize borders on maximized windows.
+        $visible=[SofaGameWindow+Rect]::new()
+        if([SofaGameWindow]::DwmGetWindowAttribute($window,9,[ref]$visible,[Runtime.InteropServices.Marshal]::SizeOf($visible)) -ne 0){$visible=$rect}
+        $inside=$visible.left -ge $primary.x -and $visible.top -ge $primary.y -and $visible.right -le ($primary.x+$primary.width) -and $visible.bottom -le ($primary.y+$primary.height)
         $stable=if($inside){$stable+1}else{0};if($stable -ge 6){break}
     }
     if($stable -lt 6){throw 'Game did not remain on primary display; display lease retained'}
     Remove-Item -LiteralPath $leaseFile
 }
 if(![SofaGameWindow]::GetWindowRect($window,[ref]$rect)){throw 'Cannot verify final window position'}
-@{pid=$game.Id;window=$window.ToInt64();foreground=([SofaGameWindow]::GetForegroundWindow() -eq $window);x=$rect.left;y=$rect.top;width=($rect.right-$rect.left);height=($rect.bottom-$rect.top)} | ConvertTo-Json
+$visible=[SofaGameWindow+Rect]::new()
+$visibleResult=[SofaGameWindow]::DwmGetWindowAttribute($window,9,[ref]$visible,[Runtime.InteropServices.Marshal]::SizeOf($visible))
+@{pid=$game.Id;window=$window.ToInt64();foreground=([SofaGameWindow]::GetForegroundWindow() -eq $window);x=$rect.left;y=$rect.top;width=($rect.right-$rect.left);height=($rect.bottom-$rect.top);monitor_handle=([SofaGameWindow]::MonitorFromWindow($window,0)).ToInt64();visible=if($visibleResult -eq 0){@{left=$visible.left;top=$visible.top;right=$visible.right;bottom=$visible.bottom}}else{$null}} | ConvertTo-Json -Depth 3
+} finally {
+    if($previousDpi -ne [IntPtr]::Zero){[void][SofaGameWindow]::SetThreadDpiAwarenessContext($previousDpi)}
+}

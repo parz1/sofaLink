@@ -13,8 +13,11 @@ public class SofaDisplayProbe {
     public class Display { public long handle; public string device; public bool primary; public int x,y,width,height; }
     delegate bool Callback(IntPtr monitor,IntPtr dc,ref Rect rect,IntPtr data);
     [DllImport("user32.dll")] static extern bool EnumDisplayMonitors(IntPtr dc,IntPtr clip,Callback callback,IntPtr data);
+    [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern bool GetMonitorInfo(IntPtr monitor,ref MonitorInfo info);
     public static Display[] Read() {
+        var previous=SetThreadDpiAwarenessContext(new IntPtr(-4));
+        try {
         var result=new List<Display>();
         Callback callback=delegate(IntPtr handle,IntPtr dc,ref Rect rect,IntPtr data) {
             var info=new MonitorInfo();info.size=Marshal.SizeOf(typeof(MonitorInfo));
@@ -24,6 +27,7 @@ public class SofaDisplayProbe {
         };
         if(!EnumDisplayMonitors(IntPtr.Zero,IntPtr.Zero,callback,IntPtr.Zero))throw new InvalidOperationException("Monitor enumeration failed");
         return result.ToArray();
+        } finally { if(previous!=IntPtr.Zero)SetThreadDpiAwarenessContext(previous); }
     }
 }
 '@

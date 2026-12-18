@@ -47,9 +47,82 @@ pub fn parse(
     Ok(Some(metrics))
 }
 
+/// A focus session also requires the exact negotiated Surface and A/V sync.
+#[derive(Default)]
+pub struct PlaybackProgress {
+    previous: Option<MediaSample>,
+}
+impl PlaybackProgress {
+    pub fn advance(
+        &mut self,
+        event: &serde_json::Value,
+        session: &str,
+        mode: sofalink_core::VideoMode,
+    ) -> bool {
+        let Ok(Some(metrics)) = parse(event, session) else {
+            return false;
+        };
+        let m = &event["metrics"];
+        if !metrics.video_healthy
+            || !metrics.audio_healthy
+            || metrics.fps <= 0.0
+            || m["audioVideoSyncEnabled"] != true
+            || m["videoWidth"] != mode.width
+            || m["videoHeight"] != mode.height
+            || m["surfaceWidth"] != mode.width
+            || m["surfaceHeight"] != mode.height
+        {
+            return false;
+        }
+        let sample = metrics.sample();
+        if self
+            .previous
+            .as_ref()
+            .is_some_and(|p| sample.sequence <= p.sequence)
+        {
+            return false;
+        }
+        let advanced = self.previous.as_ref().is_some_and(|p| {
+            sample.rendered_frames > p.rendered_frames
+                && sample.audio_played_frames > p.audio_played_frames
+        });
+        self.previous = Some(sample);
+        advanced
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn focus_playback_needs_both_counters_to_advance_on_the_selected_surface() {
+        let mut progress = PlaybackProgress::default();
+        let mode = sofalink_core::StreamRequest::default().video;
+        let mut value = report();
+        let m = value["metrics"].as_object_mut().unwrap();
+        for (key, n) in [
+            ("videoWidth", 1920),
+            ("surfaceWidth", 1920),
+            ("videoHeight", 1080),
+            ("surfaceHeight", 1080),
+        ] {
+            m.insert(key.into(), n.into());
+        }
+        m.insert("audioVideoSyncEnabled".into(), true.into());
+        assert!(!progress.advance(&value, "current", mode));
+        value["metrics"]["sequence"] = 5.into();
+        value["metrics"]["rendered"] = 190.into();
+        assert!(!progress.advance(&value, "current", mode));
+        value["metrics"]["sequence"] = 6.into();
+        value["metrics"]["rendered"] = 210.into();
+        value["metrics"]["audioPlayedFrames"] = 160000.into();
+        value["metrics"]["surfaceWidth"] = 1280.into();
+        assert!(!progress.advance(&value, "current", mode));
+        value["metrics"]["surfaceWidth"] = 1920.into();
+        assert!(!progress.advance(&value, "other", mode));
+        assert!(progress.advance(&value, "current", mode));
+        assert!(!progress.advance(&value, "current", mode));
+    }
     fn report() -> serde_json::Value {
         serde_json::json!({"type":"client","session_id":"current","metrics":{
             "sessionId":"current","sequence":4,"rendered":180,"audioPlayedFrames":144000,

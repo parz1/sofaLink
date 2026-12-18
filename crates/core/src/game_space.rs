@@ -154,6 +154,24 @@ impl GameSpaceCore {
         }
         self.state.pending = None;
         self.state.resources = resources;
+        // A successful adapter return is not evidence that a resource disappeared.
+        // Never automatically repeat an unconfirmed operation (which can include UAC).
+        let error = error.or_else(|| match effect.operation {
+            SpaceOperation::StopMedia if self.state.resources.media != ResourceState::Stopped => {
+                Some("媒体停止未确认，请检查电视和主机后恢复".into())
+            }
+            SpaceOperation::RestoreGame
+                if self.state.resources.game_window != ResourceState::Stopped =>
+            {
+                Some("游戏窗口恢复未确认".into())
+            }
+            SpaceOperation::RemoveDisplay
+                if self.state.resources.display != ResourceState::Stopped =>
+            {
+                Some("虚拟屏幕回收未确认".into())
+            }
+            _ => None,
+        });
         if let Some(error) = error {
             self.state.issue = Some(error);
             if matches!(

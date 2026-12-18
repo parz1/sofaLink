@@ -26,6 +26,30 @@ fn idle() -> GameSpaceCore {
     core
 }
 #[test]
+fn missing_stop_evidence_requires_recovery_instead_of_repeating_cleanup_forever() {
+    let mut core = GameSpaceCore::default();
+    let inspect = core.initialize();
+    let unresolved = resources(
+        ResourceState::Running,
+        ResourceState::Unknown,
+        ResourceState::Running,
+    );
+    core.complete(inspect, unresolved.clone(), None);
+    let stop = core.command(SpaceCommand::Recover).unwrap().unwrap();
+    assert_eq!(stop.operation, SpaceOperation::StopMedia);
+    assert_eq!(core.complete(stop, unresolved, None), None);
+    assert_eq!(core.snapshot().phase, SpacePhase::Faulted);
+    assert_eq!(core.snapshot().available_commands, [SpaceCommand::Recover]);
+    assert_eq!(
+        core.command(SpaceCommand::Recover)
+            .unwrap()
+            .unwrap()
+            .operation,
+        SpaceOperation::StopMedia
+    );
+}
+
+#[test]
 fn cleanup_stops_media_restores_window_then_reclaims_display() {
     let mut core = idle();
     let create = core.command(SpaceCommand::Start).unwrap().unwrap();

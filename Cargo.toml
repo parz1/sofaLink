@@ -1,15 +1,18 @@
 [workspace]
-members = ["crates/core", "crates/simulator", "crates/input", "crates/emulator", "apps/tui", "apps/host", "apps/desktop"]
+members = ["crates/core", "crates/simulator", "crates/input", "crates/media", "crates/emulator", "apps/tui", "apps/host", "apps/desktop"]
 default-members = ["apps/tui"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0-alpha.1"
 edition = "2024"
 rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/parz1/sofaLink"
 
 [workspace.dependencies]
 sofalink-core = { path = "crates/core" }
+sofalink-media = { path = "crates/media" }
 sofalink-simulator = { path = "crates/simulator" }
 sofalink-emulator = { path = "crates/emulator" }
 sofalink-input = { path = "crates/input" }

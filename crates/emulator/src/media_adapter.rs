@@ -68,11 +68,20 @@ impl Worker {
             serde_json::to_vec(request).map_err(|e| e.to_string())?,
         )
         .map_err(|e| e.to_string())?;
-        let mut child = command(&self.config.python)
+        let mut probe = if let Some(path) = self.config.native_host()? {
+            let mut probe = command(path);
+            probe.arg("--probe-request");
+            probe
+        } else {
+            let mut probe = command(&self.config.python);
+            probe
+                .env("PYTHONIOENCODING", "utf-8")
+                .arg(self.config.root.join("experiments/stream/probe-host.py"))
+                .arg("--request");
+            probe
+        };
+        let mut child = probe
             .current_dir(&self.config.root)
-            .env("PYTHONIOENCODING", "utf-8")
-            .arg(self.config.root.join("experiments/stream/probe-host.py"))
-            .arg("--request")
             .arg(&request_path)
             .stdin(Stdio::null())
             .stdout(std::fs::File::create(&output_path).map_err(|e| e.to_string())?)

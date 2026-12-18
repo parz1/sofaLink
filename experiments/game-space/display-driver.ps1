@@ -1,5 +1,6 @@
-param([ValidateSet('Install','Remove','Uninstall')][string]$Action='Install',[string]$RenderGpu,[int]$WaitForProcess=0)
+param([ValidateSet('Install','Remove','Uninstall')][string]$Action='Install',[string]$RenderGpu,[int]$WaitForProcess=0,[ValidateRange(160,4096)][int]$Width=1920,[ValidateRange(160,4096)][int]$Height=1080)
 $ErrorActionPreference='Stop'
+if(($Width % 2) -or ($Height % 2)){throw 'Display dimensions must be even'}
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $experiment=Join-Path $root 'local/game-space'
 $record=Join-Path $experiment 'driver-operation.json'
@@ -54,7 +55,7 @@ try {
         $rate=$settings.CreateElement('g_refresh_rate');$rate.InnerText='60';[void]$globalNode.AppendChild($rate)
         $resolutionsNode.RemoveAll()
         $resolution=$settings.CreateElement('resolution')
-        foreach($entry in @(@('width','1920'),@('height','1080'),@('refresh_rate','60'))){$node=$settings.CreateElement($entry[0]);$node.InnerText=$entry[1];[void]$resolution.AppendChild($node)}
+        foreach($entry in @(@('width',"$Width"),@('height',"$Height"),@('refresh_rate','60'))){$node=$settings.CreateElement($entry[0]);$node.InnerText=$entry[1];[void]$resolution.AppendChild($node)}
         [void]$resolutionsNode.AppendChild($resolution)
         @{version=1;config_created=$true;instance=$null;driver_package=$null} | ConvertTo-Json | Set-Content -LiteralPath $leasePath -Encoding UTF8
         New-Item -ItemType Directory -Path $configDir | Out-Null

@@ -47,10 +47,15 @@ unsafe extern "system" {
     fn GetShellWindow() -> H;
     fn GetDesktopWindow() -> H;
     fn ShowWindow(window: H, command: i32) -> i32;
+    fn SetThreadDpiAwarenessContext(context: H) -> H;
     fn EnumWindows(
         callback: Option<unsafe extern "system" fn(H, isize) -> i32>,
         param: isize,
     ) -> i32;
+}
+#[link(name = "dwmapi")]
+unsafe extern "system" {
+    fn DwmGetWindowAttribute(window: H, attribute: u32, value: *mut Rect, size: u32) -> i32;
 }
 #[link(name = "kernel32")]
 unsafe extern "system" {
@@ -67,7 +72,23 @@ unsafe extern "system" {
 pub fn foreground() -> H {
     unsafe { GetForegroundWindow() }
 }
+struct PhysicalCoordinates(H);
+impl PhysicalCoordinates {
+    fn new() -> Self {
+        Self(unsafe { SetThreadDpiAwarenessContext(-4) })
+    }
+}
+impl Drop for PhysicalCoordinates {
+    fn drop(&mut self) {
+        if self.0 != 0 {
+            unsafe {
+                SetThreadDpiAwarenessContext(self.0);
+            }
+        }
+    }
+}
 pub fn in_space(window: WindowRef, monitor: u64) -> bool {
+    let _dpi = PhysicalCoordinates::new();
     if !alive(window) || unsafe { MonitorFromWindow(window.handle as H, 0) != monitor as H } {
         return false;
     }
@@ -82,12 +103,27 @@ pub fn in_space(window: WindowRef, monitor: u64) -> bool {
     } {
         return false;
     }
+    // Invisible resize borders may extend outside the monitor even when the
+    // entire visible game is on it. DWM reports physical visible frame bounds.
+    let mut visible = Rect::default();
+    if unsafe {
+        DwmGetWindowAttribute(
+            window.handle as H,
+            9,
+            &mut visible,
+            std::mem::size_of::<Rect>() as u32,
+        )
+    } == 0
+    {
+        rect = visible;
+    }
     rect.left >= info.monitor.left
         && rect.top >= info.monitor.top
         && rect.right <= info.monitor.right
         && rect.bottom <= info.monitor.bottom
 }
 pub fn move_to_space(window: WindowRef, monitor: u64) -> Result<(), String> {
+    let _dpi = PhysicalCoordinates::new();
     if !alive(window) {
         return Err("游戏窗口已退出".into());
     }

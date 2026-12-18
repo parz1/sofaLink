@@ -1,4 +1,4 @@
-use crate::{Worker, command};
+use crate::{Worker, powershell};
 use sofalink_core::*;
 use std::{
     io::Read,
@@ -13,8 +13,8 @@ impl Worker {
         window: isize,
         token: Option<Token>,
     ) -> Result<serde_json::Value, String> {
-        let path = self.config.root.join("scripts/steam-session.ps1");
-        let mut child = command("powershell.exe")
+        let path = self.config.resources().join("scripts/steam-session.ps1");
+        let mut child = powershell()?
             .args([
                 "-NoProfile",
                 "-NonInteractive",

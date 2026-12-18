@@ -1,10 +1,15 @@
 [package]
 name = "sofalink-desktop"
+default-run = "sofalink-desktop"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
+sofalink-media.workspace = true
+serde.workspace = true
 sofalink-core.workspace = true
 sofalink-input.workspace = true
 serde_json.workspace = true

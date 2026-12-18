@@ -29,7 +29,6 @@ pub struct Core {
     state: Snapshot,
     clock: TimeMs,
     deadline: Option<TimeMs>,
-    has_played: bool,
     failure_after_cleanup: Option<Issue>,
     host_mute_wanted: bool,
     host_audio_request: u64,
@@ -63,7 +62,6 @@ impl Default for Core {
             },
             clock: 0,
             deadline: None,
-            has_played: false,
             failure_after_cleanup: None,
             host_mute_wanted: false,
             host_audio_request: 0,
@@ -198,7 +196,6 @@ impl Core {
             generation: 0,
         };
         self.reset_media();
-        self.has_played = false;
         self.state.issue = None;
         self.failure_after_cleanup = None;
         self.deadline = Some(now + self.timeouts.startup_ms);
@@ -526,7 +523,6 @@ impl Core {
 
     fn media(&mut self, sample: MediaSample, now: TimeMs) {
         let previous = self.state.metrics.as_ref();
-        let initial_sample = previous.is_none();
         self.state.video = match previous {
             None => SignalState::Waiting,
             Some(p)
@@ -546,11 +542,10 @@ impl Core {
         self.state.metrics = Some(sample);
         self.state.last_feedback_ms = Some(now);
         if self.state.video == SignalState::Healthy && self.state.audio == SignalState::Healthy {
-            self.has_played = true;
             self.deadline = None;
             self.state.issue = None;
             self.set_phase(Phase::Playing, "音画播放进度正常");
-        } else if self.has_played && !initial_sample {
+        } else if self.state.phase != Phase::WaitingMedia {
             let issue = if self.state.video != SignalState::Healthy {
                 Issue::new(IssueCode::VideoStalled, "画面呈现停止或帧率不足")
             } else {
@@ -582,7 +577,7 @@ impl Core {
                 self.changed();
                 return vec![];
             }
-            let code = if self.has_played {
+            let code = if self.state.token.generation > 0 {
                 IssueCode::RecoveryFailed
             } else {
                 IssueCode::StartupTimeout
